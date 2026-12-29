@@ -1,0 +1,42 @@
+# Bora
+
+Vitrine de projetos sociais do Grande Recife, escolhidos por curadoria, para doar tempo ou dinheiro.
+
+Next.js na Vercel, com banco, login e fotos no Supabase. O site usa só a chave pública: as regras de acesso ficam em `supabase/migrations` (RLS e funções).
+
+## Rodar no computador
+
+Precisa de Node 22+ e Docker.
+
+```
+npm install
+npx supabase start        # banco local, com os projetos de exemplo
+cp .env.example .env.local # preencha com API_URL e PUBLISHABLE_KEY do comando acima
+npm run dev
+```
+
+Os e-mails de login locais chegam em http://127.0.0.1:54324. Use http://localhost:3000 no navegador.
+
+`npx supabase test db` testa as regras de acesso.
+
+## Tarefas de quem administra
+
+Dar acesso de curadoria (a pessoa precisa ter entrado uma vez):
+
+```sql
+update public.profiles set is_curator = true
+where id = (select id from auth.users where email = 'pessoa@exemplo.com');
+```
+
+Tirar os projetos de exemplo do ar:
+
+```sql
+update public.projects set status = 'archived' where is_example;
+```
+
+## Ligar o login em produção (painel do Supabase)
+
+1. **Authentication > URL Configuration:** Site URL com o endereço do site, e `https://ENDERECO/**` em Redirect URLs.
+2. **Authentication > Emails > SMTP Settings:** `smtp.gmail.com`, porta 465, o Gmail do Bora e uma senha de app. Sem isso, só membros da organização no Supabase recebem o link.
+3. **Magic link e Confirm sign up (modelos de e-mail):** aponte o link para `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`. Assim ele abre em qualquer navegador, e não só naquele em que foi pedido.
+4. **Google (opcional):** ative o provedor e defina `NEXT_PUBLIC_GOOGLE_LOGIN=true` na Vercel.
