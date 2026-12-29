@@ -38,5 +38,5 @@ update public.projects set status = 'archived' where is_example;
 
 1. **Authentication > URL Configuration:** Site URL com o endereço do site, e `https://ENDERECO/**` em Redirect URLs.
 2. **Authentication > Emails > SMTP Settings:** `smtp.gmail.com`, porta 465, o Gmail do Bora e uma senha de app. Sem isso, só membros da organização no Supabase recebem o link.
-3. **Magic link e Confirm sign up (modelos de e-mail):** aponte o link para `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`. Assim ele abre em qualquer navegador, e não só naquele em que foi pedido.
+3. **Authentication > Emails > Templates:** cole `supabase/templates/entrar.html` em "Magic link" e em "Confirm sign up". Assim o link abre em qualquer navegador, e não só naquele em que foi pedido.
 4. **Google (opcional):** ative o provedor e defina `NEXT_PUBLIC_GOOGLE_LOGIN=true` na Vercel.

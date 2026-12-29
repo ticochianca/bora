@@ -251,6 +251,11 @@
     // },
 
     "email": {
+      // Mesmo texto que deve ser colado no painel do Supabase em produção.
+      "template": {
+        "magic_link": { "subject": "Seu link para entrar no Bora", "content_path": "./supabase/templates/entrar.html" },
+        "confirmation": { "subject": "Seu link para entrar no Bora", "content_path": "./supabase/templates/entrar.html" }
+      },
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
       // To block new signups only, set enable_signup = false under [auth] instead.
       "enabled": true,
