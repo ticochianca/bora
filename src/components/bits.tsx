@@ -22,9 +22,11 @@ export function Avatar({ name, path, url }: { name: string; path?: string | null
 export function Stars({ stats }: { stats?: ProjectStats }) {
   const total = Number(stats?.recommendations ?? 0);
   const experienced = Number(stats?.experienced ?? 0);
+  // "★ 0" passaria a ideia de que ninguém confia no projeto.
+  if (!total) return null;
   return (
     <span className="stars">
-      <span className={total ? "star" : "star none"} aria-hidden="true">★</span>
+      <span className="star" aria-hidden="true">★</span>
       <span className="sr">{plural(total, "recomendação", "recomendações")}</span>
       <strong aria-hidden="true">{total}</strong>
       {experienced > 0 && <span className="muted">· {plural(experienced, "já participou", "já participaram")}</span>}

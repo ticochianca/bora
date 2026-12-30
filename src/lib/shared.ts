@@ -74,6 +74,12 @@ export const dateLong = (iso: string) =>
 export const dateShort = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" })
     .format(new Date(iso)).replaceAll(".", "");
+/** Partes da data para a folhinha do cartão: "dom", "10", "jan". */
+export const dateParts = (iso: string) => {
+  const part = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, ...o }).format(new Date(iso)).replace(".", "");
+  return { weekday: part({ weekday: "short" }), day: part({ day: "numeric" }), month: part({ month: "short" }) };
+};
 export const dayMonth = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "numeric", month: "long" }).format(new Date(iso));
 

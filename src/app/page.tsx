@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Cover, Stars } from "@/components/bits";
-import { Clasp } from "@/components/clasp";
-import { CAUSES, CITIES, dateShort, type Project, type ProjectStats } from "@/lib/shared";
+import { HelpHands } from "@/components/clasp";
+import { Filters } from "@/components/filters";
+import { CAUSES, CITIES, dateParts, type Project, type ProjectStats } from "@/lib/shared";
 import { db } from "@/lib/supabase-server";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
@@ -31,35 +32,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="wrap">
           <div>
             <h1>Dê a mão a quem já faz o bem perto de você</h1>
-            <p>Projetos sociais do Grande Recife para você doar seu tempo ou seu dinheiro.</p>
+            <p>Projetos sociais do Grande Recife. Nossa curadoria conhece cada um antes de publicar.</p>
           </div>
-          <Clasp onDark />
+          <HelpHands />
         </div>
       </section>
-      <section className="trust" aria-label="Por que confiar">
-        <ul className="wrap">
-          <li><strong>Verificado antes de publicar</strong>Nossa curadoria conhece cada projeto e quem responde por ele.</li>
-          <li><strong>Doação sem intermediário</strong>O dinheiro vai direto para a instituição.</li>
-          <li><strong>Recomendado por gente de verdade</strong>As estrelas vêm de quem tem conta, e mostramos quantos já participaram.</li>
-        </ul>
-      </section>
-      <div className="wrap" style={{ paddingBottom: "4rem" }}>
-        <form className="filters" aria-label="Filtrar projetos">
-          <select name="ajuda" defaultValue={ajuda} aria-label="Como ajudar">
-            <option value="">Tempo ou dinheiro</option>
-            <option value="tempo">Doar tempo</option>
-            <option value="dinheiro">Doar dinheiro</option>
-          </select>
-          <select name="causa" defaultValue={causa} aria-label="Causa">
-            <option value="">Todas as causas</option>
-            {Object.entries(CAUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <select name="cidade" defaultValue={cidade} aria-label="Cidade">
-            <option value="">Todas as cidades</option>
-            {CITIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <button className="btn alt">Filtrar</button>
-        </form>
+      <section className="wrap projects" id="projetos" aria-label="Projetos">
+        <Filters ajuda={ajuda} causa={causa} cidade={cidade} />
         {projects.length === 0 ? (
           <div className="box stack">
             <h2>{filtered ? "Nenhum projeto com esses filtros" : "Os primeiros projetos estão chegando"}</h2>
@@ -69,23 +48,42 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div className="grid">
             {projects.map((p) => {
               const s = stats.get(p.id);
+              const d = s?.next_date ? dateParts(s.next_date) : null;
               return (
                 <Link key={p.id} href={`/p/${p.slug}`} className="card">
                   <Cover project={p} />
                   <div className="body">
-                    <div className="title-row"><h2>{p.name}</h2><Stars stats={s} /></div>
-                    <p>{p.summary}</p>
-                    <p className="small muted">{CAUSES[p.cause]}, {p.neighborhood ? `${p.neighborhood}, ` : ""}{p.city}</p>
-                    <p className="foot">
-                      {s?.next_date ? `Próxima data: ${dateShort(s.next_date)}` : p.accepts_time ? "Combine a sua data" : "Recebe doações"}
-                    </p>
+                    {d && (
+                      <p className="leaf">
+                        <span className="sr">Próxima data: </span>
+                        <span>{d.weekday}</span> <strong>{d.day}</strong> <span>{d.month}</span>
+                      </p>
+                    )}
+                    <div className="about">
+                      <h2>{p.name}</h2>
+                      <p>{p.summary}</p>
+                      <p className="small muted">{CAUSES[p.cause]}, {p.neighborhood ? `${p.neighborhood}, ` : ""}{p.city}</p>
+                      {!d && <p className="small"><strong>{p.accepts_time ? "Combine a sua data" : "Recebe doações"}</strong></p>}
+                      <Stars stats={s} />
+                    </div>
                   </div>
                 </Link>
               );
             })}
           </div>
         )}
-      </div>
+      </section>
+      <section className="trust">
+        <div className="wrap">
+          <h2>Por que você pode confiar</h2>
+          <dl>
+            <div><dt>Verificado antes de publicar</dt><dd>Nossa curadoria conhece cada projeto e quem responde por ele.</dd></div>
+            <div><dt>Doação sem intermediário</dt><dd>O dinheiro vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</dd></div>
+            <div><dt>Recomendado por gente de verdade</dt><dd>As estrelas vêm de quem tem conta, e mostramos quantos já participaram.</dd></div>
+          </dl>
+          <p>Faz parte de um projeto social? <Link href="/aplicar">Inscreva seu projeto</Link></p>
+        </div>
+      </section>
     </>
   );
 }

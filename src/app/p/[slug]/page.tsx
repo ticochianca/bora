@@ -87,8 +87,12 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
           <Cover project={project} big />
           <div className="title-row"><h1>{project.name}</h1><Stars stats={s} /></div>
           <p className="muted">{CAUSES[project.cause]}, {project.neighborhood ? `${project.neighborhood}, ` : ""}{project.city}</p>
-          {project.is_example && <p className="msg error">Projeto fictício, só para mostrar como o Dar a Mão funciona. Não faça doações.</p>}
+          {project.is_example && <p className="msg note">Projeto fictício, só para mostrar como o Dar a Mão funciona. Não faça doações.</p>}
           {project.status !== "published" && <p className="msg error">Só a curadoria vê esta página: o projeto não está publicado.</p>}
+          <div className="row jump">
+            {project.accepts_time && <a className="btn" href="#tempo">Doar tempo</a>}
+            {project.accepts_money && <a className={project.accepts_time ? "btn alt" : "btn"} href="#dinheiro">Doar dinheiro</a>}
+          </div>
           <p className="pre">{project.summary}{project.description && `\n\n${project.description}`}</p>
           <p className="stats">
             {Number(s?.participants) > 0 && <span>{plural(s!.participants, "participação", "participações")}</span>}
@@ -135,7 +139,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
           </section>
         )}
         {project.accepts_time && (
-          <section className="box">
+          <section className="box" id="tempo">
             <h2>Doar tempo</h2>
             <div>
               {events.data?.map((e) => {
@@ -143,7 +147,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
                 const going = (people.data as Person[]).filter((p) => p.event_id === e.id);
                 return (
                   <div key={e.id} className="item">
-                    <h3>{dateLong(e.starts_at)}</h3>
+                    <h3 className="date">{dateLong(e.starts_at)}</h3>
                     <p className="small">{e.location}{e.notes && <><br />{e.notes}</>}</p>
                     {e.approval !== "auto" && <p className="small muted">{e.capacity ? `${plural(e.capacity, "vaga", "vagas")}. ` : "Vagas limitadas. "}{e.approval === "institution" ? "A instituição" : "A curadoria"} confirma sua inscrição.</p>}
                     {going.length > 0 && (
@@ -159,7 +163,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
                         <StatusTag status={mySignup.status} />
                         {mySignup.status !== "declined" && <ActionForm inline variant="quiet" action={cancelSignup} label="Cancelar" confirm="Cancelar mesmo" fields={{ signup: mySignup.id }} />}
                       </div>
-                    ) : gate ?? <ActionForm action={join} label="Quero ajudar" fields={{ event: e.id }}><Companions /></ActionForm>}
+                    ) : !gate && <ActionForm action={join} label="Quero ajudar" fields={{ event: e.id }}><Companions /></ActionForm>}
                   </div>
                 );
               })}
@@ -170,18 +174,19 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
                     <StatusTag status="interest" />
                     <ActionForm inline variant="quiet" action={cancelSignup} label="Cancelar" confirm="Cancelar mesmo" fields={{ signup: interest.id }} />
                   </div>
-                ) : gate ?? (
+                ) : gate ? <p className="small">Marque interesse e combine direto com o responsável.</p> : (
                   <ActionForm action={join} variant="alt" label="Tenho interesse" fields={{ project: project.id }}>
                     <p className="small muted">Você recebe o WhatsApp do responsável e combina direto.</p>
                   </ActionForm>
                 )}
               </div>
             </div>
+            {gate}
             {!gate && <p className="small muted">Ao participar, a instituição e a curadoria recebem seu nome e WhatsApp. Quem tem conta no Dar a Mão vê seu nome em “Quem vai”.</p>}
           </section>
         )}
         {project.accepts_money && (
-          <section className="box">
+          <section className="box" id="dinheiro">
             <h2>Doar dinheiro</h2>
             <p>A doação vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</p>
             {project.is_example ? <p className="muted">A chave Pix aparece aqui nos projetos de verdade.</p> : (
