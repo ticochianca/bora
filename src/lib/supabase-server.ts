@@ -23,6 +23,20 @@ export async function db() {
   );
 }
 
+/** O botão do Google aparece sozinho quando o provedor é ligado no painel do Supabase. */
+export async function hasGoogleLogin() {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(3000),
+    });
+    return res.ok && (await res.json()).external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
 export type Profile = {
   id: string;
   name: string | null;

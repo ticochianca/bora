@@ -41,4 +41,4 @@ update public.projects set status = 'archived' where is_example;
 1. **Authentication > URL Configuration:** Site URL com o endereço do site, e `https://ENDERECO/**` em Redirect URLs.
 2. **Authentication > Emails > SMTP Settings:** `smtp.gmail.com`, porta 465, o Gmail do Dar a Mão e uma senha de app. Sem isso, só membros da organização no Supabase recebem o link.
 3. **Authentication > Emails > Templates:** cole `supabase/templates/entrar.html` em "Magic link" e em "Confirm sign up". Assim o link abre em qualquer navegador, e não só naquele em que foi pedido.
-4. **Google (opcional):** ative o provedor e defina `NEXT_PUBLIC_GOOGLE_LOGIN=true` na Vercel.
+4. **Google:** crie um cliente OAuth do tipo "Web" no Google Cloud, com `https://PROJETO.supabase.co/auth/v1/callback` como URI de redirecionamento, e cole o ID e a chave em **Authentication > Sign In / Providers > Google**. O botão aparece no site em cerca de um minuto.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/shared";
-import { getProfile } from "@/lib/supabase-server";
+import { getProfile, hasGoogleLogin } from "@/lib/supabase-server";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -10,12 +10,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/entrar">) 
   const params = await searchParams;
   const next = safeNext(typeof params.next === "string" ? params.next : null);
   if (await getProfile()) redirect(next);
+  const google = await hasGoogleLogin();
   return (
     <div className="narrow page stack">
       <h1>Entrar</h1>
-      <p>Sem senha: enviamos um link para o seu e-mail.</p>
+      <p>{google ? "Sem senha: use sua conta do Google ou receba um link por e-mail." : "Sem senha: enviamos um link para o seu e-mail."}</p>
       {params.erro && <p className="msg error" role="alert">Esse link venceu ou já foi usado. Peça outro abaixo e abra neste mesmo navegador.</p>}
-      <LoginForm next={next} google={process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "true"} />
+      <LoginForm next={next} google={google} />
     </div>
   );
 }
