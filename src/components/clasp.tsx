@@ -29,13 +29,19 @@ export function HelpHands() {
     <div className="help-hands">
       <svg viewBox="0 0 400 200" aria-hidden="true">
         <g fill="none" strokeWidth="46" strokeLinecap="round">
-          <path className="hand-a" stroke={C.white} d="M-3000 25H250A50 50 0 0 1 250 125H70" />
-          <path className="hand-b" stroke={C.sun} d="M3400 175H150A50 50 0 0 1 150 75H330" />
+          <path className="hand-a arm" stroke={C.white} d="M-900 25H40" />
+          <path className="hand-a" stroke={C.white} d="M26 25H250A50 50 0 0 1 250 125H70" />
+          <path className="hand-b arm" stroke={C.sun} d="M1300 175H360" />
+          <path className="hand-b" stroke={C.sun} d="M374 175H150A50 50 0 0 1 150 75H330" />
           <path className="hand-a" stroke={C.white} d="M160 125H70" />
         </g>
+        <g fill={C.blue}>
+          <text className="hand-a" x="34" y="33">Doar tempo</text>
+          <text className="hand-b" x="366" y="183" textAnchor="end">Doar dinheiro</text>
+        </g>
       </svg>
-      <Link className="hand-a" href="/?ajuda=tempo#projetos"><span>Doar tempo</span></Link>
-      <Link className="hand-b" href="/?ajuda=dinheiro#projetos"><span>Doar dinheiro</span></Link>
+      <Link href="/?ajuda=tempo#projetos" aria-label="Doar tempo" />
+      <Link href="/?ajuda=dinheiro#projetos" aria-label="Doar dinheiro" />
     </div>
   );
 }

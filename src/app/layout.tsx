@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Alegreya_Sans } from "next/font/google";
+import { Figtree, Lexend } from "next/font/google";
 import Link from "next/link";
 import { Clasp } from "@/components/clasp";
 import { getProfile } from "@/lib/supabase-server";
 import "./globals.css";
 
-const alegreya = Alegreya_Sans({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-alegreya" });
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
 export const metadata: Metadata = {
   title: { default: "Dar a Mão | Ajude um projeto perto de você", template: "%s | Dar a Mão" },
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const profile = await getProfile();
   return (
-    <html lang="pt-BR" className={alegreya.variable}>
+    <html lang="pt-BR" className={`${lexend.variable} ${figtree.variable}`}>
       <body>
         <header className="top">
           <div className="wrap">

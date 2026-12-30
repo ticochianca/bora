@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="wrap">
           <div>
             <h1>Dê a mão a quem já faz o bem perto de você</h1>
-            <p>Projetos sociais do Grande Recife, conhecidos de perto pela nossa curadoria.</p>
+            <p>Projetos sociais do Grande Recife. Nossa curadoria conhece cada um antes de publicar.</p>
           </div>
           <HelpHands />
         </div>
@@ -45,39 +45,42 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <p>{filtered ? <Link href="/">Ver todos os projetos</Link> : "Conhece algum? Peça para ele se inscrever."}</p>
           </div>
         ) : (
-          <ul className="board">
+          <div className="grid">
             {projects.map((p) => {
               const s = stats.get(p.id);
               const d = s?.next_date ? dateParts(s.next_date) : null;
               return (
-                <li key={p.id}>
-                  <Link href={`/p/${p.slug}`}>
-                    {d ? (
-                      <p className="when">
+                <Link key={p.id} href={`/p/${p.slug}`} className="card">
+                  <Cover project={p} />
+                  <div className="body">
+                    {d && (
+                      <p className="leaf">
                         <span className="sr">Próxima data: </span>
-                        <strong>{d.day}</strong> <span>{d.month}, {d.weekday}</span>
+                        <span>{d.weekday}</span> <strong>{d.day}</strong> <span>{d.month}</span>
                       </p>
-                    ) : <p className="when open">{p.accepts_time ? "Combine a data" : "Recebe doações"}</p>}
+                    )}
                     <div className="about">
                       <h2>{p.name}</h2>
                       <p>{p.summary}</p>
                       <p className="small muted">{CAUSES[p.cause]}, {p.neighborhood ? `${p.neighborhood}, ` : ""}{p.city}</p>
+                      {!d && <p className="small"><strong>{p.accepts_time ? "Combine a sua data" : "Recebe doações"}</strong></p>}
                       <Stars stats={s} />
                     </div>
-                    <Cover project={p} />
-                  </Link>
-                </li>
+                  </div>
+                </Link>
               );
             })}
-          </ul>
+          </div>
         )}
       </section>
       <section className="trust">
         <div className="wrap">
           <h2>Por que você pode confiar</h2>
-          <p>Nossa curadoria conhece cada projeto, e quem responde por ele, antes de publicar.</p>
-          <p>O dinheiro vai direto para a instituição: o Dar a Mão não recebe nem repassa valores.</p>
-          <p>As recomendações vêm de quem tem conta, e mostramos quantos já participaram.</p>
+          <dl>
+            <div><dt>Verificado antes de publicar</dt><dd>Nossa curadoria conhece cada projeto e quem responde por ele.</dd></div>
+            <div><dt>Doação sem intermediário</dt><dd>O dinheiro vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</dd></div>
+            <div><dt>Recomendado por gente de verdade</dt><dd>As estrelas vêm de quem tem conta, e mostramos quantos já participaram.</dd></div>
+          </dl>
           <p>Faz parte de um projeto social? <Link href="/aplicar">Inscreva seu projeto</Link></p>
         </div>
       </section>
