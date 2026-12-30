@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, PhotoField } from "@/components/form";
 import { addEvent, cancelEvent, saveProject } from "@/lib/actions";
-import { CAUSES, CITIES, dateLong, showWhatsapp, type EventRow, type Project } from "@/lib/bora";
+import { CAUSES, CITIES, dateLong, showWhatsapp, type EventRow, type Project } from "@/lib/shared";
 import { db, requireCurator } from "@/lib/supabase-server";
 
 export const metadata: Metadata = { title: "Editar projeto" };

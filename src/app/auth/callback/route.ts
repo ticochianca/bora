@@ -1,6 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNext } from "@/lib/bora";
+import { safeNext } from "@/lib/shared";
 import { db, getProfile, isReady } from "@/lib/supabase-server";
 
 export async function GET(request: NextRequest) {

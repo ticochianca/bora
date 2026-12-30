@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { CAUSES, CITIES, errorText, fromLocalInput, normalizeWhatsapp, slugify, safeNext } from "./bora";
+import { CAUSES, CITIES, errorText, fromLocalInput, normalizeWhatsapp, slugify, safeNext } from "./shared";
 import { db, requireCurator, requireProfile } from "./supabase-server";
 
 export type State = { error?: string; ok?: string };
@@ -34,7 +34,7 @@ export async function saveProfile(_: State, f: FormData): Promise<State> {
   if (name.length < 2) return { error: "Escreva seu nome." };
   if (!whatsapp) return { error: "Confira o WhatsApp: use DDD e número, como (81) 98888-7777." };
   if (!profile.adult_confirmed_at && f.get("adult") !== "on")
-    return { error: "Para usar o Bora é preciso ter 18 anos ou mais." };
+    return { error: "Para usar o Dar a Mão é preciso ter 18 anos ou mais." };
   const supabase = await db();
   const { error } = await supabase
     .from("profiles")

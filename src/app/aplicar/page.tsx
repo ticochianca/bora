@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/form";
 import { apply } from "@/lib/actions";
-import { CITIES } from "@/lib/bora";
+import { CITIES } from "@/lib/shared";
 
 export const metadata: Metadata = { title: "Inscreva seu projeto" };
 

@@ -5,7 +5,7 @@ import { cache } from "react";
 import { Avatar, Cover, StatusTag } from "@/components/bits";
 import { ActionForm, CopyButton } from "@/components/form";
 import { cancelSignup, join, setDonated, setRecommendation, setSaved } from "@/lib/actions";
-import { CAUSES, dateLong, dayMonth, photoUrl, plural, showWhatsapp, whatsappLink, type EventRow, type Project, type SignupStatus } from "@/lib/bora";
+import { CAUSES, dateLong, dayMonth, photoUrl, plural, showWhatsapp, whatsappLink, type EventRow, type Project, type SignupStatus } from "@/lib/shared";
 import { db, getProfile, isReady } from "@/lib/supabase-server";
 
 const load = cache(async (slug: string) => {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Prom
     title: project.name,
     description: project.summary,
     openGraph: {
-      title: `Bora? ${project.name}`,
+      title: `${project.name} | Dar a Mão`,
       description: project.summary,
       ...(project.photo_path ? { images: [photoUrl(project.photo_path)] } : {}),
     },
@@ -34,7 +34,7 @@ type Signup = { id: string; event_id: string | null; status: SignupStatus; atten
 
 const Companions = () => (
   <label>
-    Vai levar alguém? <small>Conte filhos e acompanhantes sem conta no Bora.</small>
+    Vai levar alguém? <small>Conte filhos e acompanhantes sem conta no Dar a Mão.</small>
     <select name="companions" defaultValue="0">
       <option value="0">Só eu</option>
       {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Eu e mais {n}</option>)}
@@ -88,7 +88,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
           <Cover project={project} big />
           <h1>{project.name}</h1>
           <p className="muted">{CAUSES[project.cause]}, {project.neighborhood ? `${project.neighborhood}, ` : ""}{project.city}</p>
-          {project.is_example && <p className="msg error">Projeto fictício, só para mostrar como o Bora funciona. Não faça doações.</p>}
+          {project.is_example && <p className="msg error">Projeto fictício, só para mostrar como o Dar a Mão funciona. Não faça doações.</p>}
           {project.status !== "published" && <p className="msg error">Só a curadoria vê esta página: o projeto não está publicado.</p>}
           <p className="pre">{project.summary}{project.description && `\n\n${project.description}`}</p>
           <p className="stats">
@@ -130,7 +130,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
             <h2>Combine os detalhes</h2>
             <p>{contact.data.contact_name}, {showWhatsapp(contact.data.whatsapp)}</p>
             <a className="btn" target="_blank" rel="noreferrer"
-              href={whatsappLink(contact.data.whatsapp, `Oi! Sou ${me!.name} e vim pelo Bora. Quero ajudar no projeto ${project.name}.`)}>
+              href={whatsappLink(contact.data.whatsapp, `Oi! Sou ${me!.name} e vim pelo Dar a Mão. Quero ajudar no projeto ${project.name}.`)}>
               Chamar no WhatsApp
             </a>
           </section>
@@ -160,7 +160,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
                         <StatusTag status={mySignup.status} />
                         {mySignup.status !== "declined" && <ActionForm inline variant="quiet" action={cancelSignup} label="Cancelar" confirm="Cancelar mesmo" fields={{ signup: mySignup.id }} />}
                       </div>
-                    ) : gate ?? <ActionForm action={join} label="Bora!" fields={{ event: e.id }}><Companions /></ActionForm>}
+                    ) : gate ?? <ActionForm action={join} label="Quero ajudar" fields={{ event: e.id }}><Companions /></ActionForm>}
                   </div>
                 );
               })}
@@ -178,13 +178,13 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
                 )}
               </div>
             </div>
-            {!gate && <p className="small muted">Ao participar, a instituição e a curadoria recebem seu nome e WhatsApp. Quem tem conta no Bora vê seu nome em “Quem vai”.</p>}
+            {!gate && <p className="small muted">Ao participar, a instituição e a curadoria recebem seu nome e WhatsApp. Quem tem conta no Dar a Mão vê seu nome em “Quem vai”.</p>}
           </section>
         )}
         {project.accepts_money && (
           <section className="box">
             <h2>Doar dinheiro</h2>
-            <p>A doação vai direto para a instituição. O Bora não recebe nem repassa valores.</p>
+            <p>A doação vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</p>
             {project.is_example ? <p className="muted">A chave Pix aparece aqui nos projetos de verdade.</p> : (
               <>
                 {project.pix_key && <><p className="pix">{project.pix_key}</p><CopyButton text={project.pix_key} label="Copiar chave Pix" /></>}

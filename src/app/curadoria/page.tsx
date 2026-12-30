@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { ActionForm, CopyButton } from "@/components/form";
 import { curatorAnswer, decideApplication, toggleStory } from "@/lib/actions";
-import { dateLong, dayMonth, plural, showWhatsapp, whatsappLink, type Project } from "@/lib/bora";
+import { dateLong, dayMonth, plural, showWhatsapp, whatsappLink, type Project } from "@/lib/shared";
 import { db, requireCurator } from "@/lib/supabase-server";
 
 export const metadata: Metadata = { title: "Curadoria" };

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { StatusTag } from "@/components/bits";
 import { ActionForm } from "@/components/form";
 import { answerRequest } from "@/lib/actions";
-import { dateLong, plural, showWhatsapp, whatsappLink, type SignupStatus } from "@/lib/bora";
+import { dateLong, plural, showWhatsapp, whatsappLink, type SignupStatus } from "@/lib/shared";
 import { db } from "@/lib/supabase-server";
 
 export const metadata: Metadata = { title: "Confirmar voluntários", robots: { index: false, follow: false } };
@@ -17,7 +17,7 @@ export default async function ConfirmPage({ params }: PageProps<"/c/[token]">) {
   const { data } = await (await db()).rpc("event_requests", { p_token: token });
   const rows = (data ?? []) as Row[];
   if (rows.length === 0)
-    return <div className="narrow page stack"><h1>Este link não está mais ativo</h1><p>A data já passou ou o endereço está incompleto. Peça um novo link à curadoria do Bora.</p></div>;
+    return <div className="narrow page stack"><h1>Este link não está mais ativo</h1><p>A data já passou ou o endereço está incompleto. Peça um novo link à curadoria do Dar a Mão.</p></div>;
 
   const event = rows[0];
   const people = rows.filter((r) => r.signup_id);
@@ -62,7 +62,7 @@ export default async function ConfirmPage({ params }: PageProps<"/c/[token]">) {
               </div>
             ))}
           </div>
-          <p className="small muted">Precisa mudar uma resposta? Fale com a curadoria do Bora.</p>
+          <p className="small muted">Precisa mudar uma resposta? Fale com a curadoria do Dar a Mão.</p>
         </section>
       )}
     </div>

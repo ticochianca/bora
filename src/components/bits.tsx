@@ -1,5 +1,5 @@
-import { CauseCover } from "./umbrella";
-import { photoUrl, type Project, type SignupStatus } from "@/lib/bora";
+import { CauseCover } from "./clasp";
+import { photoUrl, type Project, type SignupStatus } from "@/lib/shared";
 
 export function Cover({ project, big }: { project: Pick<Project, "cause" | "photo_path" | "is_example">; big?: boolean }) {
   return (

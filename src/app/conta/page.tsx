@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ActionForm, PhotoField } from "@/components/form";
 import { saveProfile, signOut } from "@/lib/actions";
-import { safeNext, showWhatsapp } from "@/lib/bora";
+import { safeNext, showWhatsapp } from "@/lib/shared";
 import { isReady, requireProfile } from "@/lib/supabase-server";
 
 export const metadata: Metadata = { title: "Sua conta" };

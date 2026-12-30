@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StatusTag } from "@/components/bits";
 import { ActionForm, PhotoField } from "@/components/form";
 import { reportAttendance } from "@/lib/actions";
-import { dateLong, type SignupStatus } from "@/lib/bora";
+import { dateLong, type SignupStatus } from "@/lib/shared";
 import { db, requireProfile } from "@/lib/supabase-server";
 
 export const metadata: Metadata = { title: "Minhas participações" };

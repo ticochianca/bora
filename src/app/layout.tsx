@@ -1,26 +1,26 @@
 import type { Metadata } from "next";
-import { Baloo_2, Figtree } from "next/font/google";
+import { Figtree, Lexend } from "next/font/google";
 import Link from "next/link";
-import { Umbrella } from "@/components/umbrella";
+import { Clasp } from "@/components/clasp";
 import { getProfile } from "@/lib/supabase-server";
 import "./globals.css";
 
-const baloo = Baloo_2({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-baloo" });
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
 export const metadata: Metadata = {
-  title: { default: "Bora | Ajude um projeto perto de você", template: "%s | Bora" },
-  description: "Projetos sociais do Grande Recife, escolhidos a dedo, para doar tempo ou dinheiro.",
+  title: { default: "Dar a Mão | Ajude um projeto perto de você", template: "%s | Dar a Mão" },
+  description: "Projetos sociais do Grande Recife, verificados um a um, para doar tempo ou dinheiro.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const profile = await getProfile();
   return (
-    <html lang="pt-BR" className={`${baloo.variable} ${figtree.variable}`}>
+    <html lang="pt-BR" className={`${lexend.variable} ${figtree.variable}`}>
       <body>
         <header className="top">
           <div className="wrap">
-            <Link href="/" className="brand"><Umbrella />Bora</Link>
+            <Link href="/" className="brand"><Clasp />Dar a Mão</Link>
             <nav>
               {profile?.is_curator && <Link href="/curadoria">Curadoria</Link>}
               {profile ? <><Link href="/minhas">Minhas</Link><Link href="/conta">Conta</Link></> : <Link href="/entrar">Entrar</Link>}
@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main>{children}</main>
         <footer className="foot-site">
           <div className="wrap row between">
-            <span>Projetos verificados pela nossa curadoria.</span>
+            <span>Dar a Mão. Todo projeto passa pela nossa curadoria.</span>
             <span className="row"><Link href="/aplicar">Inscreva seu projeto</Link><Link href="/privacidade">Privacidade</Link></span>
           </div>
         </footer>

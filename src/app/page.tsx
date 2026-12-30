@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Cover } from "@/components/bits";
-import { Umbrella } from "@/components/umbrella";
-import { CAUSES, CITIES, dateShort, plural, type Project } from "@/lib/bora";
+import { Clasp } from "@/components/clasp";
+import { CAUSES, CITIES, dateShort, plural, type Project } from "@/lib/shared";
 import { db } from "@/lib/supabase-server";
 
 type Stats = { project_id: string; recommendations: number; donors: number; participants: number; next_date: string | null };
@@ -31,10 +31,19 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
       <section className="hero">
         <div className="wrap">
-          <h1>Tem gente boa precisando de você. Bora?</h1>
-          <p>Projetos do Grande Recife que a gente conhece de perto. Doe seu tempo ou seu dinheiro.</p>
+          <div>
+            <h1>Dê a mão a quem já faz o bem perto de você</h1>
+            <p>Projetos sociais do Grande Recife para você doar seu tempo ou seu dinheiro.</p>
+          </div>
+          <Clasp onDark />
         </div>
-        <Umbrella className="spin" />
+      </section>
+      <section className="trust" aria-label="Por que confiar">
+        <ul className="wrap">
+          <li><strong>Verificado antes de publicar</strong>Nossa curadoria conhece cada projeto e quem responde por ele.</li>
+          <li><strong>Doação sem intermediário</strong>O dinheiro vai direto para a instituição.</li>
+          <li><strong>Contado por quem foi</strong>Só recomenda um projeto quem participou ou doou.</li>
+        </ul>
       </section>
       <div className="wrap" style={{ paddingBottom: "4rem" }}>
         <form className="filters" aria-label="Filtrar projetos">
