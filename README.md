@@ -23,7 +23,7 @@ Os e-mails de login locais chegam em http://127.0.0.1:54324. Use http://localhos
 
 ## Tarefas de quem administra
 
-Dar acesso de curadoria (a pessoa precisa ter entrado uma vez):
+Dar acesso de curadoria à primeira pessoa (depois, pela página Curadoria > Pessoas):
 
 ```sql
 update public.profiles set is_curator = true

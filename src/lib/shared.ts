@@ -14,6 +14,26 @@ export const CITIES = [
   "Moreno", "São Lourenço da Mata",
 ];
 
+export type Approval = "auto" | "institution" | "curator";
+export const APPROVALS: Record<Approval, string> = {
+  auto: "Automática: sem limite de vagas",
+  institution: "A instituição confirma cada pessoa",
+  curator: "A curadoria confirma cada pessoa",
+};
+
+export type ProjectStatus = "draft" | "published" | "archived";
+export const PROJECT_STATUS: Record<ProjectStatus, string> = { draft: "Rascunho", published: "Publicado", archived: "Inativo" };
+
+export type ProjectStats = {
+  project_id: string;
+  recommendations: number;
+  /** Dos que recomendam, quantos já participaram ou doaram. */
+  experienced: number;
+  donors: number;
+  participants: number;
+  next_date: string | null;
+};
+
 export type Project = {
   id: string;
   slug: string;
@@ -28,7 +48,8 @@ export type Project = {
   pix_key: string | null;
   donation_url: string | null;
   photo_path: string | null;
-  status: "draft" | "published" | "archived";
+  approval: Approval;
+  status: ProjectStatus;
   is_example: boolean;
 };
 
@@ -38,7 +59,7 @@ export type EventRow = {
   starts_at: string;
   location: string;
   notes: string;
-  is_limited: boolean;
+  approval: Approval;
   capacity: number | null;
   cancelled_at: string | null;
 };
@@ -90,9 +111,10 @@ const ERRORS: Record<string, string> = {
   nao_pode_cancelar: "Essa inscrição não pode mais ser cancelada.",
   nao_pode_responder: "Essa participação já foi respondida ou ainda não aconteceu.",
   foto_invalida: "Não foi possível usar essa foto. Escolha outra.",
-  so_quem_participou: "Só quem participou ou doou pode recomendar.",
   muitas_candidaturas: "Recebemos muitos pedidos agora. Tente de novo em uma hora.",
   pedido_indisponivel: "Esse pedido já foi respondido ou a data passou.",
+  proprio_acesso: "Você não pode tirar o seu próprio acesso. Peça a outra pessoa da curadoria.",
+  pessoa_nao_encontrada: "Essa pessoa não foi encontrada.",
   sem_permissao: "Você não tem acesso a essa ação.",
 };
 export const errorText = (message?: string) =>

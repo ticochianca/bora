@@ -1,5 +1,5 @@
 import { CauseCover } from "./clasp";
-import { photoUrl, type Project, type SignupStatus } from "@/lib/shared";
+import { plural, photoUrl, type Project, type ProjectStats, type SignupStatus } from "@/lib/shared";
 
 export function Cover({ project, big }: { project: Pick<Project, "cause" | "photo_path" | "is_example">; big?: boolean }) {
   return (
@@ -16,6 +16,20 @@ export function Avatar({ name, path, url }: { name: string; path?: string | null
   // eslint-disable-next-line @next/next/no-img-element
   if (src) return <img className="avatar" src={src} alt="" referrerPolicy="no-referrer" />;
   return <span className="avatar" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>;
+}
+
+/** "★ 12 · 8 já participaram": o total e quanto dele vem de quem já ajudou. */
+export function Stars({ stats }: { stats?: ProjectStats }) {
+  const total = Number(stats?.recommendations ?? 0);
+  const experienced = Number(stats?.experienced ?? 0);
+  return (
+    <span className="stars">
+      <span className={total ? "star" : "star none"} aria-hidden="true">★</span>
+      <span className="sr">{plural(total, "recomendação", "recomendações")}</span>
+      <strong aria-hidden="true">{total}</strong>
+      {experienced > 0 && <span className="muted">· {plural(experienced, "já participou", "já participaram")}</span>}
+    </span>
+  );
 }
 
 const LABELS: Record<SignupStatus, string> = {

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { CAUSES, CITIES, errorText, fromLocalInput, normalizeWhatsapp, slugify, safeNext } from "./shared";
+import { APPROVALS, CAUSES, CITIES, errorText, fromLocalInput, normalizeWhatsapp, slugify, safeNext } from "./shared";
 import { db, requireCurator, requireProfile } from "./supabase-server";
 
 export type State = { error?: string; ok?: string };
@@ -155,6 +155,8 @@ export async function saveProject(_: State, f: FormData): Promise<State> {
 
   if (name.length < 2 || !slugify(name)) return { error: "Escreva o nome do projeto." };
   if (!(cause in CAUSES) || !CITIES.includes(text(f, "city"))) return { error: "Escolha a causa e a cidade." };
+  const approval = text(f, "approval");
+  if (!(approval in APPROVALS)) return { error: "Escolha como as vagas são aprovadas." };
   if (!accepts_time && !accepts_money) return { error: "Marque se o projeto recebe tempo, dinheiro ou os dois." };
   if (accepts_money && !pix_key && !donation_url) return { error: "Para receber dinheiro, informe a chave Pix ou o link de doação." };
   if (donation_url && !donation_url.startsWith("https://")) return { error: "O link de doação precisa começar com https://" };
@@ -172,6 +174,7 @@ export async function saveProject(_: State, f: FormData): Promise<State> {
     accepts_money,
     pix_key,
     donation_url,
+    approval,
     status: text(f, "status"),
     ...(text(f, "photo_path") ? { photo_path: text(f, "photo_path") } : {}),
   };
@@ -196,13 +199,28 @@ export async function saveProject(_: State, f: FormData): Promise<State> {
   return { ok: "Projeto salvo." };
 }
 
+export async function setProjectStatus(_: State, f: FormData): Promise<State> {
+  await requireCurator();
+  const supabase = await db();
+  const { error } = await supabase.from("projects").update({ status: text(f, "status") }).eq("id", text(f, "project"));
+  if (error) return { error: errorText() };
+  refresh();
+  return {};
+}
+
+export async function setCurator(_: State, f: FormData): Promise<State> {
+  await requireCurator();
+  return call("set_curator", { p_user: text(f, "user"), p_on: text(f, "on") === "1" }, "");
+}
+
 export async function addEvent(_: State, f: FormData): Promise<State> {
   await requireCurator();
   const when = text(f, "starts_at");
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when)) return { error: "Informe a data e a hora." };
   const starts_at = fromLocalInput(when);
   if (new Date(starts_at) <= new Date()) return { error: "A data precisa ser no futuro." };
-  const is_limited = f.get("is_limited") === "on";
+  const approval = text(f, "approval");
+  if (!(approval in APPROVALS)) return { error: "Escolha como as vagas são aprovadas." };
   const capacity = Number(text(f, "capacity"));
   const supabase = await db();
   const { error } = await supabase.from("events").insert({
@@ -210,8 +228,8 @@ export async function addEvent(_: State, f: FormData): Promise<State> {
     starts_at,
     location: text(f, "location"),
     notes: text(f, "notes"),
-    is_limited,
-    capacity: is_limited && capacity > 0 ? capacity : null,
+    approval,
+    capacity: approval !== "auto" && capacity > 0 ? capacity : null,
   });
   if (error) return { error: errorText() };
   refresh();

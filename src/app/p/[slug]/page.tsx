@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Avatar, Cover, StatusTag } from "@/components/bits";
+import { Avatar, Cover, Stars, StatusTag } from "@/components/bits";
 import { ActionForm, CopyButton } from "@/components/form";
 import { cancelSignup, join, setDonated, setRecommendation, setSaved } from "@/lib/actions";
-import { CAUSES, dateLong, dayMonth, photoUrl, plural, showWhatsapp, whatsappLink, type EventRow, type Project, type SignupStatus } from "@/lib/shared";
+import { CAUSES, dateLong, dayMonth, photoUrl, plural, showWhatsapp, whatsappLink, type EventRow, type Project, type ProjectStats, type SignupStatus } from "@/lib/shared";
 import { db, getProfile, isReady } from "@/lib/supabase-server";
 
 const load = cache(async (slug: string) => {
@@ -64,12 +64,11 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
     me ? supabase.from("project_contacts").select("contact_name, whatsapp").eq("project_id", project.id).maybeSingle() : { data: null },
   ]);
 
-  const s = (stats.data as { project_id: string; recommendations: number; donors: number; participants: number }[] | null)
+  const s = (stats.data as ProjectStats[] | null)
     ?.find((x) => x.project_id === project.id);
   const active = (signups.data ?? []).filter((x) => x.status !== "cancelled");
   const interest = active.find((x) => !x.event_id && x.attended === null);
   const hasDonated = Boolean(donated.data?.length);
-  const canRecommend = hasDonated || active.some((x) => x.attended);
   const doesRecommend = Boolean(recommended.data?.length);
   const isSaved = Boolean(saved.data?.length);
   const showContact = contact.data && active.some((x) => x.status === "interest" || x.status === "confirmed");
@@ -86,21 +85,21 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
       <div className="stack-lg main">
         <div className="stack">
           <Cover project={project} big />
-          <h1>{project.name}</h1>
+          <div className="title-row"><h1>{project.name}</h1><Stars stats={s} /></div>
           <p className="muted">{CAUSES[project.cause]}, {project.neighborhood ? `${project.neighborhood}, ` : ""}{project.city}</p>
           {project.is_example && <p className="msg error">Projeto fictício, só para mostrar como o Dar a Mão funciona. Não faça doações.</p>}
           {project.status !== "published" && <p className="msg error">Só a curadoria vê esta página: o projeto não está publicado.</p>}
           <p className="pre">{project.summary}{project.description && `\n\n${project.description}`}</p>
           <p className="stats">
-            {Number(s?.recommendations) > 0 && <span>{plural(s!.recommendations, "pessoa que ajudou recomenda", "pessoas que ajudaram recomendam")}</span>}
             {Number(s?.participants) > 0 && <span>{plural(s!.participants, "participação", "participações")}</span>}
             {Number(s?.donors) > 0 && <span>{plural(s!.donors, "pessoa doou", "pessoas doaram")}</span>}
           </p>
+          {!me && <p className="small"><Link href={`/entrar?next=${encodeURIComponent(here)}`}>Entre</Link> para recomendar este projeto.</p>}
           {me && (
             <div className="row">
-              {canRecommend && (
+              {isReady(me) && (
                 <ActionForm inline variant={doesRecommend ? "on" : "alt"} action={setRecommendation}
-                  label={doesRecommend ? "Você recomenda" : "Recomendo"} fields={{ project: project.id, on: doesRecommend ? "0" : "1" }} />
+                  label={doesRecommend ? "★ Você recomenda" : "★ Recomendo"} fields={{ project: project.id, on: doesRecommend ? "0" : "1" }} />
               )}
               <ActionForm inline variant={isSaved ? "on" : "alt"} action={setSaved}
                 label={isSaved ? "Salvo" : "Salvar"} fields={{ project: project.id, on: isSaved ? "0" : "1" }} />
@@ -146,7 +145,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
                   <div key={e.id} className="item">
                     <h3>{dateLong(e.starts_at)}</h3>
                     <p className="small">{e.location}{e.notes && <><br />{e.notes}</>}</p>
-                    {e.is_limited && <p className="small muted">{e.capacity ? `${plural(e.capacity, "vaga", "vagas")}. ` : "Vagas limitadas. "}A instituição confirma sua inscrição.</p>}
+                    {e.approval !== "auto" && <p className="small muted">{e.capacity ? `${plural(e.capacity, "vaga", "vagas")}. ` : "Vagas limitadas. "}{e.approval === "institution" ? "A instituição" : "A curadoria"} confirma sua inscrição.</p>}
                     {going.length > 0 && (
                       <>
                         <p className="small"><strong>Quem vai</strong></p>

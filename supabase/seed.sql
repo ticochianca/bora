@@ -22,12 +22,15 @@ with p as (
   insert into public.project_contacts (project_id, contact_name, whatsapp)
   select id, 'Contato de exemplo', '5581900000000' from p
 )
-insert into public.events (project_id, starts_at, location, notes, is_limited, capacity)
-select p.id, (date_trunc('day', now() at time zone 'America/Recife') + d.offs) at time zone 'America/Recife', d.loc, d.notes, d.lim, d.cap
+insert into public.events (project_id, starts_at, location, notes, approval, capacity)
+select p.id, (date_trunc('day', now() at time zone 'America/Recife') + d.offs) at time zone 'America/Recife', d.loc, d.notes, d.appr::public.approval_mode, d.cap
 from p join (values
-  ('exemplo-sopao-do-centro', interval '11 days 16 hours', 'Rua do Imperador, Santo Antônio', 'Chegar com 10 minutos de antecedência.', false, null::int),
-  ('exemplo-sopao-do-centro', interval '18 days 16 hours', 'Rua do Imperador, Santo Antônio', '', false, null),
-  ('exemplo-tarde-com-os-avos', interval '12 days 14 hours', 'Casa Caiada, Olinda', 'Evite perfume forte.', true, 6),
-  ('exemplo-mare-limpa', interval '19 days 7 hours', 'Pina, Recife', 'Leve água e chapéu.', false, null),
-  ('exemplo-leitura-na-praca', interval '26 days 9 hours', 'Praça de Timbi, Camaragibe', '', true, 10)
-) as d(slug, offs, loc, notes, lim, cap) on d.slug = p.slug;
+  ('exemplo-sopao-do-centro', interval '11 days 16 hours', 'Rua do Imperador, Santo Antônio', 'Chegar com 10 minutos de antecedência.', 'auto', null::int),
+  ('exemplo-sopao-do-centro', interval '18 days 16 hours', 'Rua do Imperador, Santo Antônio', '', 'auto', null),
+  ('exemplo-tarde-com-os-avos', interval '12 days 14 hours', 'Casa Caiada, Olinda', 'Evite perfume forte.', 'institution', 6),
+  ('exemplo-mare-limpa', interval '19 days 7 hours', 'Pina, Recife', 'Leve água e chapéu.', 'auto', null),
+  ('exemplo-leitura-na-praca', interval '26 days 9 hours', 'Praça de Timbi, Camaragibe', '', 'institution', 10)
+) as d(slug, offs, loc, notes, appr, cap) on d.slug = p.slug;
+
+update public.projects p set approval = 'institution'
+where exists (select 1 from public.events e where e.project_id = p.id and e.approval = 'institution');

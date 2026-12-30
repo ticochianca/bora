@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { Cover } from "@/components/bits";
+import { Cover, Stars } from "@/components/bits";
 import { Clasp } from "@/components/clasp";
-import { CAUSES, CITIES, dateShort, plural, type Project } from "@/lib/shared";
+import { CAUSES, CITIES, dateShort, type Project, type ProjectStats } from "@/lib/shared";
 import { db } from "@/lib/supabase-server";
-
-type Stats = { project_id: string; recommendations: number; donors: number; participants: number; next_date: string | null };
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
@@ -20,7 +18,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const [{ data, error }, { data: statRows }] = await Promise.all([query, supabase.rpc("project_stats")]);
   if (error) throw new Error("Falha ao carregar projetos");
 
-  const stats = new Map((statRows as Stats[] | null)?.map((s) => [s.project_id, s]));
+  const stats = new Map((statRows as ProjectStats[] | null)?.map((s) => [s.project_id, s]));
   const time = (p: Project) => { const d = stats.get(p.id)?.next_date; return d ? Date.parse(d) : Infinity; };
   const recs = (p: Project) => stats.get(p.id)?.recommendations ?? 0;
   const projects = (data as Project[]).sort((a, b) =>
@@ -42,7 +40,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <ul className="wrap">
           <li><strong>Verificado antes de publicar</strong>Nossa curadoria conhece cada projeto e quem responde por ele.</li>
           <li><strong>Doação sem intermediário</strong>O dinheiro vai direto para a instituição.</li>
-          <li><strong>Contado por quem foi</strong>Só recomenda um projeto quem participou ou doou.</li>
+          <li><strong>Recomendado por gente de verdade</strong>As estrelas vêm de quem tem conta, e mostramos quantos já participaram.</li>
         </ul>
       </section>
       <div className="wrap" style={{ paddingBottom: "4rem" }}>
@@ -75,12 +73,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 <Link key={p.id} href={`/p/${p.slug}`} className="card">
                   <Cover project={p} />
                   <div className="body">
-                    <h2>{p.name}</h2>
+                    <div className="title-row"><h2>{p.name}</h2><Stars stats={s} /></div>
                     <p>{p.summary}</p>
                     <p className="small muted">{CAUSES[p.cause]}, {p.neighborhood ? `${p.neighborhood}, ` : ""}{p.city}</p>
                     <p className="foot">
                       {s?.next_date ? `Próxima data: ${dateShort(s.next_date)}` : p.accepts_time ? "Combine a sua data" : "Recebe doações"}
-                      {recs(p) > 0 && <><br />{plural(recs(p), "pessoa recomenda", "pessoas recomendam")}</>}
                     </p>
                   </div>
                 </Link>
