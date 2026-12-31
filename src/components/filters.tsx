@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CAUSES, CITIES } from "@/lib/shared";
+import { CAUSES, CITIES, MONEY } from "@/lib/shared";
 
 type Values = { ajuda: string; causa: string; cidade: string };
 
@@ -18,11 +18,13 @@ export function Filters(values: Values) {
   const go = (change: Partial<Values>) => router.push(href(change), { scroll: false });
   return (
     <div className="filters" role="group" aria-label="Filtrar projetos">
-      <div className="segments">
-        {HELP.map(([value, label]) => (
-          <Link key={label} href={href({ ajuda: value })} scroll={false} aria-current={values.ajuda === value ? "true" : undefined}>{label}</Link>
-        ))}
-      </div>
+      {MONEY && (
+        <div className="segments">
+          {HELP.map(([value, label]) => (
+            <Link key={label} href={href({ ajuda: value })} scroll={false} aria-current={values.ajuda === value ? "true" : undefined}>{label}</Link>
+          ))}
+        </div>
+      )}
       <select value={values.causa} onChange={(e) => go({ causa: e.target.value })} aria-label="Causa">
         <option value="">Causa: todas</option>
         {Object.entries(CAUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

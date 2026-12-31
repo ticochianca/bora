@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MONEY } from "@/lib/shared";
 
 export const metadata: Metadata = { title: "Privacidade" };
 
@@ -7,7 +8,7 @@ export default function PrivacyPage() {
     <div className="narrow page stack">
       <h1>Privacidade</h1>
       <h2>O que guardamos</h2>
-      <p>Seu e-mail, nome, WhatsApp, foto (se você enviar), inscrições, relatos, recomendações e a marcação de que doou. Não guardamos valores de doações.</p>
+      <p>Seu e-mail, nome, WhatsApp, foto (se você enviar), inscrições, relatos{MONEY ? ", recomendações e a marcação de que doou. Não guardamos valores de doações." : " e recomendações."}</p>
       <h2>Quem vê</h2>
       <p>Qualquer visitante vê os projetos, os relatos sem o nome de quem escreveu e os totais. Quem tem conta também vê o nome e a foto de quem vai a cada data e o nome de quem escreveu os relatos.</p>
       <p>Seu WhatsApp aparece só para a curadoria e para a instituição que confirmou sua inscrição. Uma foto enviada com um relato é pública.</p>

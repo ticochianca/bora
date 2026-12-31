@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Merriweather_Sans } from "next/font/google";
 import Link from "next/link";
 import { Clasp } from "@/components/clasp";
+import { MONEY } from "@/lib/shared";
 import { getProfile } from "@/lib/supabase-server";
 import "./globals.css";
 
@@ -9,7 +10,7 @@ const merriweather = Merriweather_Sans({ subsets: ["latin"], variable: "--font-m
 
 export const metadata: Metadata = {
   title: { default: "Dar a Mão | Ajude um projeto perto de você", template: "%s | Dar a Mão" },
-  description: "Projetos sociais do Grande Recife, verificados um a um, para doar tempo ou dinheiro.",
+  description: `Projetos sociais do Grande Recife, verificados um a um, para doar ${MONEY ? "tempo ou dinheiro" : "seu tempo"}.`,
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

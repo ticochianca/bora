@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Stars } from "@/components/bits";
 import { ActionForm } from "@/components/form";
 import { setProjectStatus } from "@/lib/actions";
-import { CAUSES, dateShort, plural, PROJECT_STATUS, type Project, type ProjectStats, type ProjectStatus } from "@/lib/shared";
+import { CAUSES, dateShort, MONEY, plural, PROJECT_STATUS, type Project, type ProjectStats, type ProjectStatus } from "@/lib/shared";
 import { db, requireCurator } from "@/lib/supabase-server";
 
 export const metadata: Metadata = { title: "Projetos" };
@@ -40,7 +40,7 @@ export default async function ProjectsPage() {
                       {status === "published" && <Stars stats={s} />}
                     </div>
                     <p className="small muted">
-                      {CAUSES[p.cause]}, {p.city}. {p.accepts_time ? `${VACANCIES[p.approval]}.` : "Só recebe dinheiro."}
+                      {CAUSES[p.cause]}, {p.city}. {p.accepts_time ? `${VACANCIES[p.approval]}.` : MONEY ? "Só recebe dinheiro." : "Só recebe dinheiro, por isso está oculto no site."}
                       {status === "published" && ` ${s?.next_date ? `Próxima data: ${dateShort(s.next_date)}.` : "Sem data marcada."}`}
                       {Number(s?.participants) > 0 && ` ${plural(Number(s!.participants), "participação", "participações")}.`}
                     </p>

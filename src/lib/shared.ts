@@ -14,6 +14,12 @@ export const CITIES = [
   "Moreno", "São Lourenço da Mata",
 ];
 
+/**
+ * Começamos só com doação de tempo. `true` traz de volta tudo o que é de dinheiro:
+ * menu, filtro, Pix, "Já doei" e os campos do cadastro. Os dados continuam no banco.
+ */
+export const MONEY: boolean = false;
+
 export type Approval = "auto" | "institution" | "curator";
 export const APPROVALS: Record<Approval, string> = {
   auto: "Automática: sem limite de vagas",

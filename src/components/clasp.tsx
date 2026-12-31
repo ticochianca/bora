@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Cause } from "@/lib/shared";
+import { MONEY, type Cause } from "@/lib/shared";
 
 const C = { blue: "#14396b", sun: "#ffc23d", white: "#ffffff" };
 
@@ -23,7 +23,11 @@ export function Clasp({ className }: { className?: string }) {
   );
 }
 
-/** O símbolo em tamanho grande é o próprio menu: cada mão leva a um jeito de ajudar. */
+const HANDS = MONEY
+  ? [["Doar tempo", "/?ajuda=tempo#projetos"], ["Doar dinheiro", "/?ajuda=dinheiro#projetos"]]
+  : [["Quero ajudar", "#projetos"], ["Tenho um projeto", "/aplicar"]];
+
+/** O símbolo em tamanho grande é o próprio menu: cada mão leva a um caminho, e as duas se encontram. */
 export function HelpHands() {
   return (
     <div className="help-hands">
@@ -36,12 +40,11 @@ export function HelpHands() {
           <path className="hand-a" stroke={C.white} d="M160 125H70" />
         </g>
         <g fill={C.blue}>
-          <text className="hand-a" x="34" y="33">Doar tempo</text>
-          <text className="hand-b" x="366" y="183" textAnchor="end">Doar dinheiro</text>
+          <text className="hand-a" x="34" y="33">{HANDS[0][0]}</text>
+          <text className="hand-b" x="366" y="183" textAnchor="end">{HANDS[1][0]}</text>
         </g>
       </svg>
-      <Link href="/?ajuda=tempo#projetos" aria-label="Doar tempo" />
-      <Link href="/?ajuda=dinheiro#projetos" aria-label="Doar dinheiro" />
+      {HANDS.map(([label, href]) => <Link key={href} href={href} aria-label={label} />)}
     </div>
   );
 }

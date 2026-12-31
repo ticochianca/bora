@@ -98,7 +98,8 @@ img { display: block; max-width: 100%; }
 .segments a:focus-visible { outline-offset: -4px; }
 .segments a[aria-current]:focus-visible { outline-color: var(--sun); }
 @media (min-width: 800px) {
-  .filters { grid-template-columns: auto 210px 210px; justify-content: start; padding-block: 1.75rem; }
+  .filters { grid-template-columns: repeat(3, auto); justify-content: start; padding-block: 1.75rem; }
+  .filters select { width: 210px; }
   .segments { grid-column: auto; }
   .segments a { padding-inline: 1.1rem; }
 }

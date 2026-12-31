@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { StatusTag } from "@/components/bits";
 import { ActionForm, CopyButton, PhotoField } from "@/components/form";
 import { addEvent, cancelEvent, curatorAnswer, saveProject } from "@/lib/actions";
-import { APPROVALS, CAUSES, CITIES, dateLong, plural, showWhatsapp, whatsappLink, type EventRow, type Project, type SignupStatus } from "@/lib/shared";
+import { APPROVALS, CAUSES, CITIES, dateLong, MONEY, plural, showWhatsapp, whatsappLink, type EventRow, type Project, type SignupStatus } from "@/lib/shared";
 import { db, requireCurator } from "@/lib/supabase-server";
 
 export const metadata: Metadata = { title: "Editar projeto" };
@@ -93,12 +93,16 @@ export default async function EditProject({ params, searchParams }: PageProps<"/
           </div>
           <label>Bairro<input name="neighborhood" defaultValue={project.neighborhood ?? ""} maxLength={80} /></label>
           <PhotoField folder="projects" label={project.photo_path ? "Trocar foto" : "Foto"} />
-          <label className="check"><input type="checkbox" name="accepts_time" defaultChecked={project.accepts_time ?? true} />Recebe voluntários</label>
-          <label className="check"><input type="checkbox" name="accepts_money" defaultChecked={project.accepts_money ?? false} />Recebe dinheiro</label>
-          <div className="two">
-            <label>Chave Pix da instituição<input name="pix_key" defaultValue={project.pix_key ?? ""} /></label>
-            <label>Link de doação<input name="donation_url" type="url" defaultValue={project.donation_url ?? ""} placeholder="https://" /></label>
-          </div>
+          {MONEY && (
+            <>
+              <label className="check"><input type="checkbox" name="accepts_time" defaultChecked={project.accepts_time ?? true} />Recebe voluntários</label>
+              <label className="check"><input type="checkbox" name="accepts_money" defaultChecked={project.accepts_money ?? false} />Recebe dinheiro</label>
+              <div className="two">
+                <label>Chave Pix da instituição<input name="pix_key" defaultValue={project.pix_key ?? ""} /></label>
+                <label>Link de doação<input name="donation_url" type="url" defaultValue={project.donation_url ?? ""} placeholder="https://" /></label>
+              </div>
+            </>
+          )}
           <div className="two">
             <label>Responsável<input name="contact_name" defaultValue={contact?.contact_name} required /></label>
             <label>WhatsApp do responsável<input name="contact_whatsapp" type="tel" defaultValue={contact ? showWhatsapp(contact.whatsapp) : ""} required /></label>

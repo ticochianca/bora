@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { APPROVALS, CAUSES, CITIES, errorText, fromLocalInput, normalizeWhatsapp, slugify, safeNext } from "./shared";
+import { APPROVALS, CAUSES, CITIES, errorText, fromLocalInput, normalizeWhatsapp, slugify, safeNext, MONEY } from "./shared";
 import { db, requireCurator, requireProfile } from "./supabase-server";
 
 export type State = { error?: string; ok?: string };
@@ -82,6 +82,7 @@ export async function reportAttendance(_: State, f: FormData): Promise<State> {
 }
 
 export async function setDonated(_: State, f: FormData): Promise<State> {
+  if (!MONEY) return { error: errorText() };
   const on = text(f, "on") === "1";
   return call("set_donated", { p_project: text(f, "project"), p_on: on }, on ? "Obrigado por doar!" : "Desmarcado.");
 }
@@ -157,9 +158,11 @@ export async function saveProject(_: State, f: FormData): Promise<State> {
   if (!(cause in CAUSES) || !CITIES.includes(text(f, "city"))) return { error: "Escolha a causa e a cidade." };
   const approval = text(f, "approval");
   if (!(approval in APPROVALS)) return { error: "Escolha como as vagas são aprovadas." };
-  if (!accepts_time && !accepts_money) return { error: "Marque se o projeto recebe tempo, dinheiro ou os dois." };
-  if (accepts_money && !pix_key && !donation_url) return { error: "Para receber dinheiro, informe a chave Pix ou o link de doação." };
-  if (donation_url && !donation_url.startsWith("https://")) return { error: "O link de doação precisa começar com https://" };
+  if (MONEY) {
+    if (!accepts_time && !accepts_money) return { error: "Marque se o projeto recebe tempo, dinheiro ou os dois." };
+    if (accepts_money && !pix_key && !donation_url) return { error: "Para receber dinheiro, informe a chave Pix ou o link de doação." };
+    if (donation_url && !donation_url.startsWith("https://")) return { error: "O link de doação precisa começar com https://" };
+  }
   if (!text(f, "contact_name") || !contactWhatsapp) return { error: "Informe o nome e o WhatsApp do responsável." };
 
   const supabase = await db();
@@ -170,10 +173,8 @@ export async function saveProject(_: State, f: FormData): Promise<State> {
     cause,
     city: text(f, "city"),
     neighborhood: text(f, "neighborhood") || null,
-    accepts_time,
-    accepts_money,
-    pix_key,
-    donation_url,
+    // Sem dinheiro no site, o cadastro não mostra estes campos: salvar não pode apagar o que já existe.
+    ...(MONEY ? { accepts_time, accepts_money, pix_key, donation_url } : {}),
     approval,
     status: text(f, "status"),
     ...(text(f, "photo_path") ? { photo_path: text(f, "photo_path") } : {}),

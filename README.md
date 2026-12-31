@@ -1,6 +1,8 @@
 # Dar a Mão
 
-Vitrine de projetos sociais do Grande Recife, escolhidos por curadoria, para doar tempo ou dinheiro.
+Vitrine de projetos sociais do Grande Recife, escolhidos por curadoria, para doar tempo.
+
+A doação de dinheiro está pronta, mas oculta: para trazer de volta, mude `MONEY` para `true` em `src/lib/shared.ts`.
 
 O projeto nasceu como "Bora", e o repositório, a Vercel e o Supabase ainda usam esse nome.
 

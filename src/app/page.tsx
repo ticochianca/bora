@@ -2,13 +2,13 @@ import Link from "next/link";
 import { Cover, Stars } from "@/components/bits";
 import { HelpHands } from "@/components/clasp";
 import { Filters } from "@/components/filters";
-import { CAUSES, CITIES, dateParts, type Project, type ProjectStats } from "@/lib/shared";
+import { CAUSES, CITIES, dateParts, MONEY, type Project, type ProjectStats } from "@/lib/shared";
 import { db } from "@/lib/supabase-server";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const one = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
-  const [ajuda, causa, cidade] = [one("ajuda"), one("causa"), one("cidade")];
+  const [ajuda, causa, cidade] = [MONEY ? one("ajuda") : "tempo", one("causa"), one("cidade")];
 
   const supabase = await db();
   let query = supabase.from("projects").select("*").eq("status", "published");
@@ -24,21 +24,23 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const recs = (p: Project) => stats.get(p.id)?.recommendations ?? 0;
   const projects = (data as Project[]).sort((a, b) =>
     time(a) === time(b) ? recs(b) - recs(a) || a.name.localeCompare(b.name) : time(a) - time(b));
-  const filtered = Boolean(ajuda || causa || cidade);
+  const filtered = Boolean((MONEY && ajuda) || causa || cidade);
 
   return (
     <>
       <section className="hero">
         <div className="wrap">
           <div>
-            <h1>Dê a mão a quem já faz o bem perto de você</h1>
-            <p>Projetos sociais do Grande Recife. Nossa curadoria conhece cada um antes de publicar.</p>
+            <h1>{MONEY ? "Dê a mão a quem já faz o bem perto de você" : "O primeiro passo é dar a mão"}</h1>
+            <p>{MONEY
+              ? "Projetos sociais do Grande Recife. Nossa curadoria conhece cada um antes de publicar."
+              : "Escolha um projeto social do Grande Recife e doe algumas horas do seu tempo. Uma manhã já é um começo."}</p>
           </div>
           <HelpHands />
         </div>
       </section>
       <section className="wrap projects" id="projetos" aria-label="Projetos">
-        <Filters ajuda={ajuda} causa={causa} cidade={cidade} />
+        <Filters ajuda={MONEY ? ajuda : ""} causa={causa} cidade={cidade} />
         {projects.length === 0 ? (
           <div className="box stack">
             <h2>{filtered ? "Nenhum projeto com esses filtros" : "Os primeiros projetos estão chegando"}</h2>
@@ -78,7 +80,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <h2>Por que você pode confiar</h2>
           <dl>
             <div><dt>Verificado antes de publicar</dt><dd>Nossa curadoria conhece cada projeto e quem responde por ele.</dd></div>
-            <div><dt>Doação sem intermediário</dt><dd>O dinheiro vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</dd></div>
+            {MONEY
+              ? <div><dt>Doação sem intermediário</dt><dd>O dinheiro vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</dd></div>
+              : <div><dt>Só o seu tempo</dt><dd>O Dar a Mão não pede nem recebe dinheiro. Você ajuda indo, e pode levar alguém junto.</dd></div>}
             <div><dt>Recomendado por gente de verdade</dt><dd>As estrelas vêm de quem tem conta, e mostramos quantos já participaram.</dd></div>
           </dl>
           <p>Faz parte de um projeto social? <Link href="/aplicar">Inscreva seu projeto</Link></p>

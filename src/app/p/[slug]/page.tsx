@@ -5,7 +5,7 @@ import { cache } from "react";
 import { Avatar, Cover, Stars, StatusTag } from "@/components/bits";
 import { ActionForm, CopyButton } from "@/components/form";
 import { cancelSignup, join, setDonated, setRecommendation, setSaved } from "@/lib/actions";
-import { CAUSES, dateLong, dayMonth, photoUrl, plural, showWhatsapp, whatsappLink, type EventRow, type Project, type ProjectStats, type SignupStatus } from "@/lib/shared";
+import { CAUSES, dateLong, dayMonth, photoUrl, plural, showWhatsapp, whatsappLink, MONEY, type EventRow, type Project, type ProjectStats, type SignupStatus } from "@/lib/shared";
 import { db, getProfile, isReady } from "@/lib/supabase-server";
 
 const load = cache(async (slug: string) => {
@@ -48,6 +48,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
   if (!project) notFound();
   const here = `/p/${slug}`;
   const [supabase, me] = [await db(), await getProfile()];
+  if (!MONEY && !project.accepts_time && !me?.is_curator) notFound();
   const mine = <T,>(table: string, cols: string) =>
     me ? supabase.from(table).select(cols).eq("project_id", project.id).eq("user_id", me.id).returns<T[]>() : { data: [] as T[] };
 
@@ -87,16 +88,16 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
           <Cover project={project} big />
           <div className="title-row"><h1>{project.name}</h1><Stars stats={s} /></div>
           <p className="muted">{CAUSES[project.cause]}, {project.neighborhood ? `${project.neighborhood}, ` : ""}{project.city}</p>
-          {project.is_example && <p className="msg note">Projeto fictício, só para mostrar como o Dar a Mão funciona. Não faça doações.</p>}
+          {project.is_example && <p className="msg note">Projeto fictício, só para mostrar como o Dar a Mão funciona.{MONEY && " Não faça doações."}</p>}
           {project.status !== "published" && <p className="msg error">Só a curadoria vê esta página: o projeto não está publicado.</p>}
           <div className="row jump">
             {project.accepts_time && <a className="btn" href="#tempo">Doar tempo</a>}
-            {project.accepts_money && <a className={project.accepts_time ? "btn alt" : "btn"} href="#dinheiro">Doar dinheiro</a>}
+            {MONEY && project.accepts_money && <a className={project.accepts_time ? "btn alt" : "btn"} href="#dinheiro">Doar dinheiro</a>}
           </div>
           <p className="pre">{project.summary}{project.description && `\n\n${project.description}`}</p>
           <p className="stats">
             {Number(s?.participants) > 0 && <span>{plural(s!.participants, "participação", "participações")}</span>}
-            {Number(s?.donors) > 0 && <span>{plural(s!.donors, "pessoa doou", "pessoas doaram")}</span>}
+            {MONEY && Number(s?.donors) > 0 && <span>{plural(s!.donors, "pessoa doou", "pessoas doaram")}</span>}
           </p>
           {!me && <p className="small"><Link href={`/entrar?next=${encodeURIComponent(here)}`}>Entre</Link> para recomendar este projeto.</p>}
           {me && (
@@ -185,7 +186,7 @@ export default async function ProjectPage({ params }: PageProps<"/p/[slug]">) {
             {!gate && <p className="small muted">Ao participar, a instituição e a curadoria recebem seu nome e WhatsApp. Quem tem conta no Dar a Mão vê seu nome em “Quem vai”.</p>}
           </section>
         )}
-        {project.accepts_money && (
+        {MONEY && project.accepts_money && (
           <section className="box" id="dinheiro">
             <h2>Doar dinheiro</h2>
             <p>A doação vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</p>
