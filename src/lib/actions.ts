@@ -5,17 +5,19 @@ import { redirect } from "next/navigation";
 import { APPROVALS, CAUSES, CITIES, errorText, fromLocalInput, normalizeWhatsapp, slugify, safeNext, MONEY } from "./shared";
 import { db, requireCurator, requireProfile } from "./supabase-server";
 
-export type State = { error?: string; ok?: string };
+/** `said` é só para leitor de tela: a mudança já aparece no próprio botão. */
+/** `field` é o nome do campo com problema. */
+export type State = { error?: string; ok?: string; said?: string; field?: string };
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const refresh = () => revalidatePath("/", "layout");
 
-async function call(fn: string, args: Record<string, unknown>, ok: string): Promise<State> {
+async function call(fn: string, args: Record<string, unknown>, ok: string, said?: string): Promise<State> {
   const supabase = await db();
   const { error } = await supabase.rpc(fn, args);
   if (error) return { error: errorText(error.message) };
   refresh();
-  return { ok };
+  return { ok, said };
 }
 
 // Conta -------------------------------------------------------------------
@@ -31,10 +33,10 @@ export async function saveProfile(_: State, f: FormData): Promise<State> {
   const profile = await requireProfile("/conta");
   const whatsapp = normalizeWhatsapp(text(f, "whatsapp"));
   const name = text(f, "name");
-  if (name.length < 2) return { error: "Escreva seu nome." };
-  if (!whatsapp) return { error: "Confira o WhatsApp: use DDD e número, como (81) 98888-7777." };
+  if (name.length < 2) return { error: "Escreva seu nome.", field: "name" };
+  if (!whatsapp) return { error: "Confira o WhatsApp: use DDD e número, como (81) 98888-7777.", field: "whatsapp" };
   if (!profile.adult_confirmed_at && f.get("adult") !== "on")
-    return { error: "Para usar o Dar a Mão é preciso ter 18 anos ou mais." };
+    return { error: "Para usar o Dar a Mão é preciso ter 18 anos ou mais.", field: "adult" };
   const supabase = await db();
   const { error } = await supabase
     .from("profiles")
@@ -58,8 +60,8 @@ export async function join(_: State, f: FormData): Promise<State> {
   const event = text(f, "event");
   const companions = Number(text(f, "companions") || 0);
   return event
-    ? call("join_event", { p_event: event, p_companions: companions }, "Inscrição feita.")
-    : call("express_interest", { p_project: text(f, "project"), p_companions: companions }, "Interesse registrado.");
+    ? call("join_event", { p_event: event, p_companions: companions }, "Inscrição feita. Veja o próximo passo na página.")
+    : call("express_interest", { p_project: text(f, "project"), p_companions: companions }, "Interesse registrado. Veja o contato na página.");
 }
 
 export async function cancelSignup(_: State, f: FormData): Promise<State> {
@@ -88,7 +90,8 @@ export async function setDonated(_: State, f: FormData): Promise<State> {
 }
 
 export async function setRecommendation(_: State, f: FormData): Promise<State> {
-  return call("set_recommendation", { p_project: text(f, "project"), p_on: text(f, "on") === "1" }, "");
+  return call("set_recommendation", { p_project: text(f, "project"), p_on: text(f, "on") === "1" }, "",
+    text(f, "on") === "1" ? "Você recomenda este projeto." : "Recomendação retirada.");
 }
 
 export async function setSaved(_: State, f: FormData): Promise<State> {
@@ -101,7 +104,7 @@ export async function setSaved(_: State, f: FormData): Promise<State> {
       : await supabase.from("saves").delete().eq("user_id", profile.id).eq("project_id", project_id);
   if (error) return { error: errorText() };
   refresh();
-  return {};
+  return { said: text(f, "on") === "1" ? "Projeto salvo." : "Projeto retirado dos salvos." };
 }
 
 // Instituições ----------------------------------------------------------------
@@ -109,9 +112,9 @@ export async function setSaved(_: State, f: FormData): Promise<State> {
 export async function apply(_: State, f: FormData): Promise<State> {
   if (text(f, "site")) return { ok: "Pedido enviado." }; // campo invisível: só robô preenche
   const whatsapp = normalizeWhatsapp(text(f, "whatsapp"));
-  if (!whatsapp) return { error: "Confira o WhatsApp: use DDD e número, como (81) 98888-7777." };
-  if (text(f, "what").length < 10) return { error: "Conte um pouco mais sobre o que o projeto faz." };
-  if (!CITIES.includes(text(f, "city"))) return { error: "Escolha a cidade." };
+  if (!whatsapp) return { error: "Confira o WhatsApp: use DDD e número, como (81) 98888-7777.", field: "whatsapp" };
+  if (text(f, "what").length < 10) return { error: "Conte um pouco mais sobre o que o projeto faz.", field: "what" };
+  if (!CITIES.includes(text(f, "city"))) return { error: "Escolha a cidade.", field: "city" };
   return call(
     "submit_application",
     {
@@ -154,8 +157,8 @@ export async function saveProject(_: State, f: FormData): Promise<State> {
   const pix_key = text(f, "pix_key") || null;
   const donation_url = text(f, "donation_url") || null;
 
-  if (name.length < 2 || !slugify(name)) return { error: "Escreva o nome do projeto." };
-  if (!(cause in CAUSES) || !CITIES.includes(text(f, "city"))) return { error: "Escolha a causa e a cidade." };
+  if (name.length < 2 || !slugify(name)) return { error: "Escreva o nome do projeto.", field: "name" };
+  if (!(cause in CAUSES) || !CITIES.includes(text(f, "city"))) return { error: "Escolha a causa e a cidade.", field: "cause" };
   const approval = text(f, "approval");
   if (!(approval in APPROVALS)) return { error: "Escolha como as vagas são aprovadas." };
   if (MONEY) {
@@ -163,7 +166,7 @@ export async function saveProject(_: State, f: FormData): Promise<State> {
     if (accepts_money && !pix_key && !donation_url) return { error: "Para receber dinheiro, informe a chave Pix ou o link de doação." };
     if (donation_url && !donation_url.startsWith("https://")) return { error: "O link de doação precisa começar com https://" };
   }
-  if (!text(f, "contact_name") || !contactWhatsapp) return { error: "Informe o nome e o WhatsApp do responsável." };
+  if (!text(f, "contact_name") || !contactWhatsapp) return { error: "Informe o nome e o WhatsApp do responsável, com DDD.", field: text(f, "contact_name") ? "contact_whatsapp" : "contact_name" };
 
   const supabase = await db();
   const row = {
@@ -206,27 +209,56 @@ export async function setProjectStatus(_: State, f: FormData): Promise<State> {
   const { error } = await supabase.from("projects").update({ status: text(f, "status") }).eq("id", text(f, "project"));
   if (error) return { error: errorText() };
   refresh();
-  return {};
+  return { ok: text(f, "status") === "published" ? "Projeto publicado." : "Projeto inativado." };
 }
 
 export async function setCurator(_: State, f: FormData): Promise<State> {
   await requireCurator();
-  return call("set_curator", { p_user: text(f, "user"), p_on: text(f, "on") === "1" }, "");
+  return call("set_curator", { p_user: text(f, "user"), p_on: text(f, "on") === "1" }, "",
+    text(f, "on") === "1" ? "Pessoa incluída na curadoria." : "Pessoa retirada da curadoria.");
+}
+
+/** Início e término, que é opcional e no mesmo dia. */
+function eventTime(f: FormData): { error: string; field: string } | { starts_at: string; ends_at: string | null } {
+  const when = text(f, "starts_at");
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when)) return { error: "Informe a data e a hora.", field: "starts_at" };
+  const starts_at = fromLocalInput(when);
+  if (new Date(starts_at) <= new Date()) return { error: "A data precisa ser no futuro.", field: "starts_at" };
+  const end = text(f, "ends_at");
+  if (!end) return { starts_at, ends_at: null };
+  if (!/^\d{2}:\d{2}$/.test(end) || end <= when.slice(11)) return { error: "O término precisa ser depois do começo, no mesmo dia.", field: "ends_at" };
+  return { starts_at, ends_at: fromLocalInput(`${when.slice(0, 10)}T${end}`) };
+}
+
+export async function updateEvent(_: State, f: FormData): Promise<State> {
+  await requireCurator();
+  const time = eventTime(f);
+  if ("error" in time) return time;
+  const supabase = await db();
+  const { error } = await supabase.from("events")
+    .update({ ...time, location: text(f, "location"), notes: text(f, "notes") })
+    .eq("id", text(f, "event"));
+  if (error) return { error: errorText() };
+  refresh();
+  return { ok: "Data atualizada. Se mudou dia, hora ou local, avise quem já se inscreveu." };
+}
+
+export async function markNotified(_: State, f: FormData): Promise<State> {
+  await requireCurator();
+  return call("mark_notified", { p_signups: text(f, "signups").split(",") }, "Marcado como avisado.");
 }
 
 export async function addEvent(_: State, f: FormData): Promise<State> {
   await requireCurator();
-  const when = text(f, "starts_at");
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when)) return { error: "Informe a data e a hora." };
-  const starts_at = fromLocalInput(when);
-  if (new Date(starts_at) <= new Date()) return { error: "A data precisa ser no futuro." };
+  const time = eventTime(f);
+  if ("error" in time) return time;
   const approval = text(f, "approval");
   if (!(approval in APPROVALS)) return { error: "Escolha como as vagas são aprovadas." };
   const capacity = Number(text(f, "capacity"));
   const supabase = await db();
   const { error } = await supabase.from("events").insert({
     project_id: text(f, "project"),
-    starts_at,
+    ...time,
     location: text(f, "location"),
     notes: text(f, "notes"),
     approval,
@@ -246,7 +278,7 @@ export async function cancelEvent(_: State, f: FormData): Promise<State> {
     .eq("id", text(f, "event"));
   if (error) return { error: errorText() };
   refresh();
-  return { ok: "Data cancelada." };
+  return { ok: "Data cancelada. Avise as pessoas inscritas." };
 }
 
 export async function decideApplication(_: State, f: FormData): Promise<State> {

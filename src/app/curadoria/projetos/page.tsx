@@ -47,9 +47,9 @@ export default async function ProjectsPage() {
                     <div className="row">
                       {p.is_example && <span className="tag">Exemplo</span>}
                       <span className={`tag ${status === "published" ? "confirmed" : ""}`}>{PROJECT_STATUS[status]}</span>
-                      <Link className="btn alt small" href={`/curadoria/projetos/${p.id}`}>Editar</Link>
+                      <Link className="btn alt small" href={`/curadoria/projetos/${p.id}`} aria-label={`Editar: ${p.name}`}>Editar</Link>
                       {status === "published"
-                        ? <ActionForm inline variant="quiet" action={setProjectStatus} label="Inativar" confirm="Inativar mesmo" fields={{ project: p.id, status: "archived" }} />
+                        ? <ActionForm inline variant="quiet" action={setProjectStatus} label="Inativar" about={p.name} confirm="Inativar mesmo" fields={{ project: p.id, status: "archived" }} />
                         : <ActionForm inline variant="small" action={setProjectStatus} label={status === "draft" ? "Publicar" : "Reativar"} fields={{ project: p.id, status: "published" }} />}
                     </div>
                   </div>

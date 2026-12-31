@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { MONEY, type Cause } from "@/lib/shared";
 
 const C = { blue: "#14396b", sun: "#ffc23d", white: "#ffffff" };
@@ -27,25 +26,30 @@ const HANDS = MONEY
   ? [["Doar tempo", "/?ajuda=tempo#projetos"], ["Doar dinheiro", "/?ajuda=dinheiro#projetos"]]
   : [["Quero ajudar", "#projetos"], ["Tenho um projeto", "/aplicar"]];
 
-/** O símbolo em tamanho grande é o próprio menu: cada mão leva a um caminho, e as duas se encontram. */
+/** O símbolo em tamanho grande é o próprio menu: cada mão é um link, com a área de toque no desenho. */
 export function HelpHands() {
+  const [[helpLabel, helpHref], [projectLabel, projectHref]] = HANDS;
   return (
-    <div className="help-hands">
-      <svg viewBox="0 0 400 200" aria-hidden="true">
+    <nav className="help-hands" aria-label="Como participar">
+      <svg viewBox="0 0 400 200">
         <g fill="none" strokeWidth="46" strokeLinecap="round">
-          <path className="hand-a arm" stroke={C.white} d="M-900 25H40" />
-          <path className="hand-a" stroke={C.white} d="M26 25H250A50 50 0 0 1 250 125H70" />
-          <path className="hand-b arm" stroke={C.sun} d="M1300 175H360" />
-          <path className="hand-b" stroke={C.sun} d="M374 175H150A50 50 0 0 1 150 75H330" />
-          <path className="hand-a" stroke={C.white} d="M160 125H70" />
-        </g>
-        <g fill={C.blue}>
-          <text className="hand-a" x="34" y="33">{HANDS[0][0]}</text>
-          <text className="hand-b" x="366" y="183" textAnchor="end">{HANDS[1][0]}</text>
+          <a href={helpHref} aria-label={helpLabel}>
+            <path className="hand-a arm" stroke={C.white} d="M-900 25H40" />
+            <path className="hand-a" stroke={C.white} d="M26 25H250A50 50 0 0 1 250 125H70" />
+            <rect className="ring" x="16" y="7" width="200" height="36" rx="12" />
+            <text className="hand-a" x="34" y="26" fill={C.blue} aria-hidden="true">{helpLabel}</text>
+          </a>
+          <a href={projectHref} aria-label={projectLabel}>
+            <path className="hand-b arm" stroke={C.sun} d="M1300 175H360" />
+            <path className="hand-b" stroke={C.sun} d="M374 175H150A50 50 0 0 1 150 75H330" />
+            <rect className="ring" x="174" y="157" width="210" height="36" rx="12" />
+            <text className="hand-b" x="366" y="176" textAnchor="end" fill={C.blue} aria-hidden="true">{projectLabel}</text>
+          </a>
+          {/* A ponta da mão branca passa por cima: mesmo destino, fora da ordem do teclado. */}
+          <a href={helpHref} tabIndex={-1} aria-hidden="true"><path className="hand-a" stroke={C.white} d="M160 125H70" /></a>
         </g>
       </svg>
-      {HANDS.map(([label, href]) => <Link key={href} href={href} aria-label={label} />)}
-    </div>
+    </nav>
   );
 }
 

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(36);
+select plan(45);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@ex.com'),
@@ -60,13 +60,26 @@ select set_config('t.signup', (select id::text from public.signups where user_id
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
 select throws_ok($$select public.answer_request('30000000-0000-0000-0000-000000000002', current_setting('t.signup')::uuid, true)$$, 'P0001', 'pedido_indisponivel', 'link de outra data não confirma');
-select lives_ok($$select public.answer_request('30000000-0000-0000-0000-000000000001', current_setting('t.signup')::uuid, true)$$, 'link certo confirma');
+select lives_ok($$select public.answer_request('30000000-0000-0000-0000-000000000001', current_setting('t.signup')::uuid, false)$$, 'link certo recusa');
+select lives_ok($$select public.answer_request('30000000-0000-0000-0000-000000000001', current_setting('t.signup')::uuid, true)$$, 'a instituição desfaz a própria recusa');
+select throws_ok($$select public.answer_request('30000000-0000-0000-0000-000000000001', current_setting('t.signup')::uuid, false)$$, 'P0001', 'pedido_indisponivel', 'pelo link, quem foi confirmado não é recusado');
+select results_eq($$select taken from public.event_seats('10000000-0000-0000-0000-000000000001') where event_id = '20000000-0000-0000-0000-000000000001'$$, $$values (1::bigint)$$, 'visitante vê só o total de vagas ocupadas');
+select throws_ok($$select public.mark_notified(array[]::uuid[])$$, '42501', null, 'visitante não marca aviso');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 select is((select count(*)::int from public.project_contacts), 1, 'confirmada vê o contato');
 
 reset role;
+update public.events set starts_at = now() - interval '1 hour' where id = '20000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select throws_ok($$select public.mark_notified(array[]::uuid[])$$, 'P0001', 'sem_permissao', 'participante não marca aviso');
+select throws_ok($$select public.report_attendance((select id from public.signups), true, 'oi')$$, 'P0001', 'relato_curto', 'relato curto demais avisa');
+select lives_ok($$select public.report_attendance((select id from public.signups), true, null, 'users/00000000-0000-0000-0000-00000000000a/f.jpg')$$, 'relato só com foto');
+select is((select count(*)::int from public.project_stories('10000000-0000-0000-0000-000000000001')), 1, 'relato só com foto aparece');
+
+reset role;
+update public.events set starts_at = now() + interval '5 days' where id = '20000000-0000-0000-0000-000000000001';
 update public.signups set attended = true where user_id = '00000000-0000-0000-0000-00000000000a' and status = 'confirmed';
 select results_eq($$select recommendations, experienced from public.project_stats() where project_id = '10000000-0000-0000-0000-000000000001'$$, $$values (1::bigint, 1::bigint)$$, 'depois de participar, conta como experiência');
 set local role authenticated;
@@ -78,6 +91,7 @@ reset role;
 update public.profiles set is_curator = true where id = '00000000-0000-0000-0000-00000000000a';
 set local role authenticated;
 select throws_ok($$select public.set_curator('00000000-0000-0000-0000-00000000000a', false)$$, 'P0001', 'proprio_acesso', 'curadora não tira o próprio acesso');
+select lives_ok($$select public.mark_notified(array(select id from public.signups))$$, 'curadora marca aviso');
 select lives_ok($$select public.set_curator('00000000-0000-0000-0000-00000000000b', true)$$, 'curadora inclui outra pessoa');
 select is((select is_curator from public.profiles where id = '00000000-0000-0000-0000-00000000000b'), true, 'a outra pessoa virou curadora');
 select lives_ok($$update public.projects set status = 'archived' where slug = 't-pub'$$, 'curadora inativa projeto');

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Avatar } from "@/components/bits";
 import { ActionForm, PhotoField } from "@/components/form";
 import { saveProfile, signOut } from "@/lib/actions";
 import { safeNext, showWhatsapp } from "@/lib/shared";
@@ -21,6 +22,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/conta">)
           <label>WhatsApp <small>Só a curadoria e as instituições em que você se inscrever veem.</small>
             <input name="whatsapp" type="tel" defaultValue={me.whatsapp ? showWhatsapp(me.whatsapp) : ""} placeholder="(81) 98888-7777" autoComplete="tel-national" required />
           </label>
+          {(me.avatar_path || me.avatar_url) && <div className="row"><Avatar name={me.name ?? ""} path={me.avatar_path} url={me.avatar_url} /><span className="small muted">Sua foto atual</span></div>}
           <PhotoField folder={`users/${me.id}`} label={me.avatar_path || me.avatar_url ? "Trocar foto (opcional)" : "Foto (opcional)"} />
           {!me.adult_confirmed_at && <label className="check"><input type="checkbox" name="adult" required />Tenho 18 anos ou mais</label>}
         </ActionForm>

@@ -25,10 +25,10 @@ export default async function StoriesPage() {
           <div key={s.id} className="item">
             {s.removed_at && <p><span className="tag">Fora da página</span></p>}
             <p className="small muted">{s.profiles.name}, {s.projects.name}, {dayMonth(s.created_at)}</p>
-            <p className="pre">{s.body}</p>
+            {s.body && <p className="pre">{s.body}</p>}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {s.photo_path && <img src={photoUrl(s.photo_path)} alt="Foto do relato" loading="lazy" style={{ maxHeight: 220 }} />}
-            <ActionForm inline variant="quiet" action={toggleStory} label={s.removed_at ? "Publicar de novo" : "Remover da página"} fields={{ story: s.id, remove: s.removed_at ? "0" : "1" }} />
+            <ActionForm inline variant="quiet" action={toggleStory} label={s.removed_at ? "Publicar de novo" : "Remover da página"} about={`${s.profiles.name}, ${s.projects.name}`} fields={{ story: s.id, remove: s.removed_at ? "0" : "1" }} />
           </div>
         ))}
       </div>

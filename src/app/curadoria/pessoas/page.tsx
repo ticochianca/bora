@@ -27,12 +27,12 @@ export default async function PeoplePage() {
               <div className="row"><Avatar name={name} path={p.avatar_path} url={p.avatar_url} /><h3>{name}</h3>{p.is_curator && <span className="tag confirmed">Curadoria</span>}</div>
               <p className="small muted">
                 Desde {dayMonth(p.created_at)}. {plural(went, "participação", "participações")}.{" "}
-                {p.whatsapp && <a href={whatsappLink(p.whatsapp)} target="_blank" rel="noreferrer">{showWhatsapp(p.whatsapp)}</a>}
+                {p.whatsapp && <a className="tap" href={whatsappLink(p.whatsapp)} target="_blank" rel="noreferrer">{showWhatsapp(p.whatsapp)}</a>}
               </p>
               {p.id === me.id
                 ? <p className="small muted">Esta é a sua conta.</p>
                 : <ActionForm inline variant={p.is_curator ? "quiet" : "alt small"} action={setCurator}
-                    label={p.is_curator ? "Tirar da curadoria" : "Incluir na curadoria"} confirm={p.is_curator ? "Tirar mesmo" : "Dar acesso de curadoria"}
+                    label={p.is_curator ? "Tirar da curadoria" : "Incluir na curadoria"} confirm={p.is_curator ? "Tirar mesmo" : "Dar acesso de curadoria"} about={name}
                     fields={{ user: p.id, on: p.is_curator ? "0" : "1" }} />}
             </div>
           );

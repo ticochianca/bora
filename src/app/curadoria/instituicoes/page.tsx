@@ -25,10 +25,10 @@ export default async function ApplicationsPage() {
           <div key={a.id} className="item">
             <div className="row between"><h3>{a.name}</h3><span className="tag">{APP_STATUS[a.status]}</span></div>
             <p className="pre">{a.what}</p>
-            <p className="small muted">{a.neighborhood}, {a.city}. Pedido de {dayMonth(a.created_at)}.<br />{a.contact_name}, <a href={whatsappLink(a.contact_whatsapp)} target="_blank" rel="noreferrer">{showWhatsapp(a.contact_whatsapp)}</a>{a.instagram && `, Instagram ${a.instagram}`}</p>
+            <p className="small muted">{a.neighborhood}, {a.city}. Pedido de {dayMonth(a.created_at)}.<br />{a.contact_name}, <a className="tap" href={whatsappLink(a.contact_whatsapp)} target="_blank" rel="noreferrer">{showWhatsapp(a.contact_whatsapp)}</a>{a.instagram && `, Instagram ${a.instagram}`}</p>
             <div className="row">
-              {a.status !== "approved" && <ActionForm inline variant="alt" action={decideApplication} label="Aprovar" fields={{ application: a.id, status: "approved" }} />}
-              {a.status !== "rejected" && <ActionForm inline variant="quiet" action={decideApplication} label="Recusar" fields={{ application: a.id, status: "rejected" }} />}
+              {a.status !== "approved" && <ActionForm inline variant="alt" action={decideApplication} label="Aprovar" about={a.name} fields={{ application: a.id, status: "approved" }} />}
+              {a.status !== "rejected" && <ActionForm inline variant="quiet" action={decideApplication} label="Recusar" about={a.name} fields={{ application: a.id, status: "rejected" }} />}
               {a.status !== "analyzing" && <ActionForm inline variant="quiet" action={decideApplication} label="Voltar para análise" fields={{ application: a.id, status: "analyzing" }} />}
               {a.status === "approved" && <Link href={`/curadoria/projetos/novo?pedido=${a.id}`}>Criar projeto com estes dados</Link>}
             </div>
