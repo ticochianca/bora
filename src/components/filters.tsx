@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CAUSES, CITIES, MONEY } from "@/lib/shared";
+import { CAUSES, MONEY, plural, type Cause } from "@/lib/shared";
 
 type Values = { ajuda: string; causa: string; cidade: string };
 
 const HELP = [["", "Tudo"], ["tempo", "Doar tempo"], ["dinheiro", "Doar dinheiro"]];
 
 /** Cada escolha vale na hora, sem botão de filtrar e sem voltar ao topo da página. */
-export function Filters(values: Values) {
+export function Filters({ causes, cities, count, ...values }: Values & { causes: Cause[]; cities: string[]; count: number }) {
   const router = useRouter();
   const href = (change: Partial<Values>) => {
     const filled = Object.entries({ ...values, ...change }).filter(([, v]) => v);
@@ -27,12 +27,13 @@ export function Filters(values: Values) {
       )}
       <select value={values.causa} onChange={(e) => go({ causa: e.target.value })} aria-label="Causa">
         <option value="">Causa: todas</option>
-        {Object.entries(CAUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        {(Object.keys(CAUSES) as Cause[]).filter((k) => causes.includes(k) || k === values.causa).map((k) => <option key={k} value={k}>{CAUSES[k]}</option>)}
       </select>
       <select value={values.cidade} onChange={(e) => go({ cidade: e.target.value })} aria-label="Cidade">
         <option value="">Cidade: todas</option>
-        {CITIES.map((c) => <option key={c}>{c}</option>)}
+        {[...new Set(values.cidade ? [...cities, values.cidade] : cities)].sort((a, b) => a.localeCompare(b)).map((c) => <option key={c}>{c}</option>)}
       </select>
+      <p className="sr" role="status">{plural(count, "projeto", "projetos")} na lista</p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Cover, Stars } from "@/components/bits";
 import { HelpHands } from "@/components/clasp";
 import { Filters } from "@/components/filters";
-import { CAUSES, CITIES, dateParts, MONEY, type Project, type ProjectStats } from "@/lib/shared";
+import { CAUSES, CITIES, dateParts, MONEY, type Cause, type Project, type ProjectStats } from "@/lib/shared";
 import { db } from "@/lib/supabase-server";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
@@ -16,7 +16,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   if (ajuda === "dinheiro") query = query.eq("accepts_money", true);
   if (causa in CAUSES) query = query.eq("cause", causa);
   if (CITIES.includes(cidade)) query = query.eq("city", cidade);
-  const [{ data, error }, { data: statRows }] = await Promise.all([query, supabase.rpc("project_stats")]);
+  let every = supabase.from("projects").select("cause, city").eq("status", "published");
+  if (!MONEY) every = every.eq("accepts_time", true);
+  const [{ data, error }, { data: statRows }, { data: all }] = await Promise.all([query, supabase.rpc("project_stats"), every]);
   if (error) throw new Error("Falha ao carregar projetos");
 
   const stats = new Map((statRows as ProjectStats[] | null)?.map((s) => [s.project_id, s]));
@@ -28,19 +30,22 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero" aria-label="Apresentação">
         <div className="wrap">
           <div>
             <h1>{MONEY ? "Dê a mão a quem já faz o bem perto de você" : "O primeiro passo é dar a mão"}</h1>
             <p>{MONEY
               ? "Projetos sociais do Grande Recife. Nossa curadoria conhece cada um antes de publicar."
               : "Escolha um projeto social do Grande Recife e doe algumas horas do seu tempo. Uma manhã já é um começo."}</p>
+            {!MONEY && <p className="proof">Nossa curadoria conhece cada projeto antes de publicar.</p>}
           </div>
           <HelpHands />
         </div>
       </section>
       <section className="wrap projects" id="projetos" aria-label="Projetos">
-        <Filters ajuda={MONEY ? ajuda : ""} causa={causa} cidade={cidade} />
+        {/* Só oferece filtros que levam a algum projeto. */}
+        <Filters causes={[...new Set(all?.map((p) => p.cause as Cause))]} cities={[...new Set(all?.map((p) => p.city as string))]} count={projects.length}
+          ajuda={MONEY ? ajuda : ""} causa={causa} cidade={cidade} />
         {projects.length === 0 ? (
           <div className="box stack">
             <h2>{filtered ? "Nenhum projeto com esses filtros" : "Os primeiros projetos estão chegando"}</h2>
@@ -75,15 +80,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         )}
       </section>
-      <section className="trust">
+      <section className="trust" aria-labelledby="confiar">
         <div className="wrap">
-          <h2>Por que você pode confiar</h2>
+          <h2 id="confiar">Por que você pode confiar</h2>
           <dl>
             <div><dt>Verificado antes de publicar</dt><dd>Nossa curadoria conhece cada projeto e quem responde por ele.</dd></div>
             {MONEY
               ? <div><dt>Doação sem intermediário</dt><dd>O dinheiro vai direto para a instituição. O Dar a Mão não recebe nem repassa valores.</dd></div>
               : <div><dt>Só o seu tempo</dt><dd>O Dar a Mão não pede nem recebe dinheiro. Você ajuda indo, e pode levar alguém junto.</dd></div>}
-            <div><dt>Recomendado por gente de verdade</dt><dd>As estrelas vêm de quem tem conta, e mostramos quantos já participaram.</dd></div>
+            <div><dt>Recomendado por gente de verdade</dt><dd>As recomendações vêm de quem tem conta, e mostramos quantos já participaram.</dd></div>
           </dl>
           <p>Faz parte de um projeto social? <Link href="/aplicar">Inscreva seu projeto</Link></p>
         </div>

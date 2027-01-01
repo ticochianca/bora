@@ -18,7 +18,7 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.2; margin: 0; font-weig
 h1 { font-size: clamp(1.7rem, 4.5vw, 2rem); }
 h2 { font-size: 1.2rem; }
 h3 { font-size: 1.05rem; }
-p { margin: 0; }
+p { margin: 0; text-wrap: pretty; }
 a { color: var(--link); }
 img { display: block; max-width: 100%; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
@@ -38,11 +38,14 @@ img { display: block; max-width: 100%; }
 /* Topo */
 .top { background: #fff; border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 66px; }
-.brand { display: inline-flex; align-items: center; gap: .55rem; font: 600 1.3rem/1 var(--display); color: var(--blue); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; gap: .55rem; font: 600 1.3rem/1 var(--display); color: var(--blue); text-decoration: none; white-space: nowrap; }
 .brand svg { width: 46px; height: 24px; }
 .top nav { display: flex; gap: .25rem; align-items: center; }
 .top nav a { color: var(--ink); text-decoration: none; font-weight: 600; padding: .65rem .6rem; border-radius: 8px; }
-.top nav a:hover { text-decoration: underline; }
+.top nav a:hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
+.top nav a[aria-current] { text-decoration-color: var(--sun); text-decoration-thickness: 3px; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 20; padding: .7rem 1rem; border-radius: 10px; background: var(--ink); color: #fff; }
+.skip:focus { top: .6rem; }
 @media (max-width: 440px) {
   .top .wrap { gap: .4rem; }
   .brand { font-size: 1.1rem; gap: .4rem; }
@@ -50,16 +53,21 @@ img { display: block; max-width: 100%; }
   .top nav { gap: 0; }
   .top nav a { padding: .7rem .35rem; font-size: .9rem; }
   .top nav a:last-child { padding-right: 0; }
+  /* Quem é da curadoria tem um link a mais. */
+  .top nav:has(a:nth-child(3)) a { font-size: .82rem; padding-inline: .28rem; }
+  .top nav:has(a:nth-child(3)) a:last-child { padding-right: 0; }
 }
 .hero { background: var(--blue); color: #fff; overflow: hidden; }
 .hero .wrap { display: grid; gap: 1.5rem; align-items: center; padding-block: 1.75rem 2rem; }
 .hero p { max-width: 32rem; margin-top: .75rem; font-size: 1.1rem; color: #dbe7f6; }
 .help-hands { position: relative; width: 100%; max-width: 400px; margin-inline: auto; }
 .help-hands svg { display: block; width: 100%; overflow: visible; }
-.help-hands text { font: 600 21px var(--display); }
-.help-hands a { position: absolute; inset: 0 0 50%; border-radius: 16px; }
-.help-hands a + a { inset: 50% 0 0; }
-.help-hands a:focus-visible { outline-color: #fff; }
+/* Em rem para crescer com a letra do aparelho, até onde cabe na mão. */
+.help-hands text { font: 600 min(1.3125rem, 36px) var(--display); dominant-baseline: central; }
+.help-hands a { outline: none; cursor: pointer; }
+.help-hands .ring { fill: none; stroke: var(--blue); stroke-width: 3; opacity: 0; }
+.help-hands a:focus-visible .ring { opacity: 1; }
+.hero .proof { font-size: 1rem; font-weight: 600; color: #fff; }
 /* As mãos se encontram uma única vez, na abertura. */
 .hand-a { animation: meet .8s cubic-bezier(.2, .8, .25, 1) backwards; --from: -90px; }
 .hand-b { animation: meet .8s cubic-bezier(.2, .8, .25, 1) backwards; --from: 90px; }
@@ -78,18 +86,24 @@ img { display: block; max-width: 100%; }
 .trust dd { margin: .3rem 0 0; }
 @media (min-width: 800px) { .trust dl { grid-template-columns: repeat(3, 1fr); } }
 
+@media (max-width: 375px) { .top:has(nav a:nth-child(3)) .brand { font-size: 0; gap: 0; } }
+
 /* Botões */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 46px; padding: .6rem 1.2rem; border: 2px solid transparent; border-radius: 10px; background: var(--blue); color: #fff; font: 700 1rem/1.2 var(--font-merriweather), sans-serif; text-decoration: none; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 46px; padding: .6rem 1.2rem; border: 2px solid transparent; border-radius: 10px; background: var(--blue); color: #fff; font: 700 1rem/1.2 var(--font-merriweather), sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
 .btn:hover { background: #0d2a52; }
 .btn.alt { background: #fff; color: var(--blue); border-color: var(--blue); }
 .btn.alt:hover { background: var(--wash); }
 .btn.on { background: var(--sun); color: var(--ink); border-color: var(--sun); }
 .btn.quiet { background: none; color: var(--muted); padding-inline: .5rem; text-decoration: underline; font-weight: 600; }
-.btn[disabled] { opacity: .55; cursor: progress; }
+.btn[disabled], .btn[aria-disabled] { opacity: .55; cursor: progress; }
 .btn.wide { width: 100%; }
 
+/* Resultado de uma ação cujo formulário já saiu da tela */
+.notice { position: fixed; z-index: 10; inset: auto 1rem 1rem; width: fit-content; max-width: 30rem; margin-inline: auto; padding: .8rem 1.1rem; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; box-shadow: 0 4px 16px rgb(22 37 61 / .25); }
+[tabindex="-1"]:focus { outline: none; }
+
 /* Filtros */
-.filters { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding-block: 1.25rem; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .6rem; padding-block: 1.25rem; }
 .segments { grid-column: 1 / -1; display: flex; border: 1px solid #a9b1c4; border-radius: 10px; overflow: hidden; }
 .segments a { flex: 1 1 auto; display: grid; place-items: center; min-height: 44px; padding: .4rem .6rem; color: var(--ink); font-weight: 600; text-decoration: none; text-align: center; }
 .segments a + a { border-left: 1px solid #a9b1c4; }
@@ -99,7 +113,7 @@ img { display: block; max-width: 100%; }
 .segments a[aria-current]:focus-visible { outline-color: var(--sun); }
 @media (min-width: 800px) {
   .filters { grid-template-columns: repeat(3, auto); justify-content: start; padding-block: 1.75rem; }
-  .filters select { width: 210px; }
+  .filters select { width: 270px; }
   .segments { grid-column: auto; }
   .segments a { padding-inline: 1.1rem; }
 }
@@ -128,10 +142,10 @@ img { display: block; max-width: 100%; }
 .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem .8rem; }
 
 /* Curadoria */
-.tabs { display: flex; gap: .25rem; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--line); }
 .tabs a { padding: .75rem .85rem; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; }
 .tabs a[aria-current] { color: var(--blue); border-color: var(--sun); }
-.btn.small { min-height: 40px; padding: .4rem .9rem; font-size: .95rem; }
+.btn.small { min-height: 44px; padding: .4rem .9rem; font-size: .95rem; }
 
 /* Página do projeto: no celular, a ação vem antes dos relatos */
 .project { display: grid; gap: 2rem; }
@@ -139,6 +153,7 @@ img { display: block; max-width: 100%; }
 @media (min-width: 860px) { .project { grid-template-columns: minmax(0, 1fr) 350px; align-items: start; } }
 .box { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem; display: grid; gap: .85rem; align-content: start; }
 .box[id] { scroll-margin-top: 1rem; }
+.date { display: inline-block; }
 .date::first-letter { text-transform: uppercase; }
 @media (min-width: 860px) { .jump { display: none; } }
 .box.warm { background: #fff7e0; border-color: #f3dc9b; }
@@ -151,6 +166,12 @@ img { display: block; max-width: 100%; }
 .story img { border-radius: 10px; max-height: 420px; object-fit: cover; }
 .pix { font-family: ui-monospace, monospace; background: var(--wash); border-radius: 8px; padding: .6rem .75rem; overflow-wrap: anywhere; }
 
+/* O momento em que alguém dá a mão */
+.going { display: grid; gap: .6rem; padding: .9rem 1rem; border-radius: 10px; background: #d5f2e4; color: #07573a; }
+.going.wait { background: #fff0c2; color: #5c4300; }
+.going strong { font-size: 1.1rem; }
+.going .btn.quiet { color: inherit; justify-self: start; padding-inline: 0; }
+
 /* Formulários */
 form { display: grid; gap: .9rem; }
 form.inline { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
@@ -158,7 +179,8 @@ label { display: grid; gap: .3rem; font-weight: 600; }
 label.check { display: flex; align-items: flex-start; gap: .6rem; font-weight: 500; }
 label.check input { width: 22px; height: 22px; min-height: 0; margin: .1rem 0 0; flex: none; accent-color: var(--blue); }
 label small { font-weight: 400; color: var(--muted); }
-input, select, textarea { width: 100%; min-height: 46px; padding: .6rem .75rem; border: 1px solid #a9b1c4; border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+input, select, textarea { width: 100%; min-height: 46px; padding: .6rem .75rem; border: 1px solid #76829c; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+[aria-invalid] { border: 2px solid #96220f; }
 textarea { min-height: 110px; resize: vertical; }
 .two { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .msg { padding: .65rem .85rem; border-radius: 10px; font-weight: 600; font-size: .95rem; }
@@ -167,5 +189,12 @@ textarea { min-height: 110px; resize: vertical; }
 .msg.ok { background: #d5f2e4; color: #07573a; }
 
 .foot-site { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(--muted); font-size: .95rem; }
+.foot-site a, .tap { display: inline-flex; align-items: center; min-height: 44px; }
 .foot-site a { color: inherit; }
+.policy { display: grid; gap: .5rem; }
+.policy h2:not(:first-child) { margin-top: 1.25rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: .9rem; }
+summary.fold { min-height: 44px; display: flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--link); cursor: pointer; }
+summary.fold::before { content: "+"; font-size: 1.3em; }
+details[open] > summary.fold::before { content: "–"; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

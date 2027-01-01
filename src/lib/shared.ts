@@ -20,6 +20,10 @@ export const CITIES = [
  */
 export const MONEY: boolean = false;
 
+/** WhatsApp (só números, com 55) ou e-mail da curadoria. Vazio, o site não mostra contato. */
+export const CONTACT: string = "";
+export const contactLink = () => (CONTACT.includes("@") ? `mailto:${CONTACT}` : `https://wa.me/${CONTACT}`);
+
 export type Approval = "auto" | "institution" | "curator";
 export const APPROVALS: Record<Approval, string> = {
   auto: "Automática: sem limite de vagas",
@@ -63,6 +67,7 @@ export type EventRow = {
   id: string;
   project_id: string;
   starts_at: string;
+  ends_at: string | null;
   location: string;
   notes: string;
   approval: Approval;
@@ -77,6 +82,15 @@ export const dateLong = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", {
     timeZone: TZ, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
   }).format(new Date(iso));
+const hour = (iso: string) =>
+  new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+/** "domingo, 10 de janeiro às 14:00, até 16:00" */
+export const dateRange = (e: { starts_at: string; ends_at?: string | null }) =>
+  dateLong(e.starts_at) + (e.ends_at ? `, até ${hour(e.ends_at)}` : "");
+/** Valor para <input type="datetime-local">, no horário do Recife. */
+export const toLocalInput = (iso: string) => new Date(Date.parse(iso) - 3 * 36e5).toISOString().slice(0, 16);
+export const toLocalTime = (iso: string) => toLocalInput(iso).slice(11);
+export const mapLink = (place: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
 export const dateShort = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" })
     .format(new Date(iso)).replaceAll(".", "");
@@ -122,6 +136,7 @@ const ERRORS: Record<string, string> = {
   ja_inscrito: "Você já está inscrito.",
   nao_pode_cancelar: "Essa inscrição não pode mais ser cancelada.",
   nao_pode_responder: "Essa participação já foi respondida ou ainda não aconteceu.",
+  relato_curto: "Conte um pouco mais, ou deixe o texto em branco e envie só a foto.",
   foto_invalida: "Não foi possível usar essa foto. Escolha outra.",
   muitas_candidaturas: "Recebemos muitos pedidos agora. Tente de novo em uma hora.",
   pedido_indisponivel: "Esse pedido já foi respondido ou a data passou.",
@@ -130,4 +145,4 @@ const ERRORS: Record<string, string> = {
   sem_permissao: "Você não tem acesso a essa ação.",
 };
 export const errorText = (message?: string) =>
-  ERRORS[message ?? ""] ?? "Não deu certo. Confira os dados e tente de novo.";
+  ERRORS[message ?? ""] ?? "Não foi você: algo falhou no site. Tente de novo em instantes.";

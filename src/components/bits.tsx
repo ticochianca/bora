@@ -18,7 +18,7 @@ export function Avatar({ name, path, url }: { name: string; path?: string | null
   return <span className="avatar" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>;
 }
 
-/** "★ 12 · 8 já participaram": o total e quanto dele vem de quem já ajudou. */
+/** "★ 12 recomendam · 8 já participaram": o total e quanto dele vem de quem já ajudou. */
 export function Stars({ stats }: { stats?: ProjectStats }) {
   const total = Number(stats?.recommendations ?? 0);
   const experienced = Number(stats?.experienced ?? 0);
@@ -27,8 +27,7 @@ export function Stars({ stats }: { stats?: ProjectStats }) {
   return (
     <span className="stars">
       <span className="star" aria-hidden="true">★</span>
-      <span className="sr">{plural(total, "recomendação", "recomendações")}</span>
-      <strong aria-hidden="true">{total}</strong>
+      <strong>{plural(total, "pessoa recomenda", "pessoas recomendam")}</strong>
       {experienced > 0 && <span className="muted">· {plural(experienced, "já participou", "já participaram")}</span>}
     </span>
   );
